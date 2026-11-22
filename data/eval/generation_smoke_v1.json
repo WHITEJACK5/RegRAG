@@ -1,0 +1,32 @@
+{
+ "model": "gemini-3.6-flash",
+ "q_id": "G001",
+ "question": "Where must a regulated entity disburse a digital loan?",
+ "gold_answer": "Always into the bank account of the borrower, except for disbursals covered exclusively under statutory or regulatory mandate, flow of money between REs for co-lending transactions, and disbursals for specific end use paid directly to the end-beneficiary's bank account.",
+ "gold_chunks": [
+  "rbi_digital_lending_2025_c0007"
+ ],
+ "pages": {
+  "rbi_digital_lending_2025_c0007": [
+   9,
+   10
+  ]
+ },
+ "latency_seconds": 18.161,
+ "answer": {
+  "claims": [
+   {
+    "text": "A regulated entity (RE) must always disburse a loan into the bank account of the borrower, except in cases covered exclusively under a statutory or regulatory mandate, flow of money between REs for co-lending transactions, or disbursals for a specific end use where the loan is disbursed directly into the bank account of the end-beneficiary.",
+    "citations": [
+     {
+      "doc_id": "rbi_digital_lending_2025",
+      "page": 9,
+      "quote": "Disbursement of loan by the RE shall always be made into the bank account of the borrower except for disbursals covered exclusively under statutory or regulatory mandate (of RBI or of any other regulator), flow of money between REs for co- lending transactions6 and disbursals for specific end use, provided the loan is disbursed directly into the bank account of the end-beneficiary7."
+     }
+    ]
+   }
+  ],
+  "refuse": false,
+  "reason": ""
+ }
+}
