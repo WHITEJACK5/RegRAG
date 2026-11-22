@@ -266,3 +266,91 @@ indices in lockstep and returns a CI for mean(a - b). D11 used it for the
 reranker gain. Future A/B claims use the paired interval; the D10 table was
 not recomputed because its decision (hybrid stays) did not rest on a pairwise
 claim.
+
+## D12 — Free tier is a project property, not a key property (2026-11-22)
+
+The D1 key's Google Cloud project returned 403 PERMISSION_DENIED: "free tier
+is not available for this project". A second key inside that project inherited
+the block; creating a **new project** with a new key restored free-tier access.
+Entitlement follows the project, not the credential. Consequence: rotating keys
+inside a blocked project would have burned a day for nothing. `.env` holds the
+new project's key and stays ignored; `.env.example` documents the variable name
+only.
+
+## D12 — Model: gemini-3.6-flash (2026-11-22)
+
+`gemini-2.5-flash` is deprecated on this API; `gemini-3.8-flash` returned 503
+UNAVAILABLE twice on the same key within minutes, which is transient capacity
+rather than entitlement. `gemini-3.6-flash` answered the G001 smoke in 18.16 s.
+The default lives in `client.MODEL_NAME` and is overridable per call, so an
+eval can test another model without editing code. Free-tier quota is per
+project; the D13 runner must persist each answered row so a quota stop resumes
+instead of restarting.
+
+## D12 — Two schemas: the wire copy is weaker than the contract (2026-11-22)
+
+`Answer`, `Claim` and `Citation` use `extra="forbid"`, which Pydantic emits as
+`additionalProperties: false`. The Gemini Developer API rejects that key even
+when it is false: a 400 INVALID_ARGUMENT named it at the root, at claim items,
+and at citation items. The SDK's own guard only rejects truthy values, so the
+class passed straight through. Fix: `api_schema(Answer)` deep-copies
+`model_json_schema()` and recursively strips `additionalProperties` before the
+call; Pydantic still rejects unknown fields after parsing. The wire schema is a
+transport detail, never the source of truth — tests pin both the stripped wire
+shape and the model's rejection of an unknown field.
+
+## D12 — Prompt: rules in system, excerpts as untrusted data, one page per citation (2026-11-22)
+
+The system instruction carries the evidence rules and both JSON shapes; the
+user message repeats the short version, supplies `<excerpt>` blocks carrying
+`chunk_id`, `doc_id`, `pages`, `section`, `is_table`, and ends with the
+question. A chunk's `pages` is a list because a chunk can span pages; a
+citation commits to ONE page, the page where the quote appears, and D14 checks
+that commitment. Page 0 is the sentinel for the synthetic policy's unprinted
+pages. Delimiter escaping against forged `</excerpt>` tags is deliberately
+deferred to D17; naming the gap now keeps it from being mistaken for coverage.
+
+## D12 — Fixtures must be copied from production data (2026-11-22)
+
+The first prompt builder expected `chunk["page"]` and a non-empty `section`.
+All 12 tests passed because the fixtures were invented alongside the builder.
+The first real chunk has `pages: [9, 10]` and `section` may be null; the
+builder would have failed on contact. Caught by reading `data/chunks` before
+the smoke, not by the suite. Fix: the builder reads `pages` as a list and
+renders a null section as empty; `test_accepts_a_real_corpus_chunk` loads
+`load_chunks()[0]` so schema drift fails a test. A double that agrees with the
+code proves only self-consistency.
+
+## D12 — No temperature; one client per process; three error classes (2026-11-22)
+
+Gemini 3.6+ ignores `temperature` and warns; a future release will reject it,
+so the parameter is absent rather than set to a default. One `genai.Client`
+lives per process — D11's smoke showed a temporary client's destructor closing
+the transport mid-run — and is reused. Errors are separated by cause:
+`SchemaError` (content broke the contract; D14 may retry with the violation),
+`GenerationError` (empty text), and `google.genai.errors.APIError` (transport,
+quota, entitlement, propagated so backoff is not mistaken for a bad answer).
+
+## D12 — Smoke: G001 answers correctly, n = 1 (2026-11-22)
+
+One live call on G001's actual gold chunk
+(`rbi_digital_lending_2025_c0007`, pages 9–10) returned one claim citing page 9
+with a quote that matches the chunk text verbatim, including the parser
+artifacts "co- lending" and footnote markers 6/7; 18.16 s end-to-end on
+`gemini-3.6-flash`. The answer matches the gold answer. This is a wiring smoke,
+not a latency or accuracy measurement: n = 1, so 18.16 s is an observation,
+not a p95; D13/D18 produce the distributions. The smoke did not persist
+`usage_metadata`, so D13 must save prompt/candidate token counts per row to
+make cost measured rather than estimated. Consequence for D14: quote matching
+compares against exact page text, artifacts included — cleaning first would
+reject a quote the model actually copied.
+
+## D12 — The env template promised a cap the code never enforced (2026-11-22)
+
+`.env.example` already existed from D1 and had drifted: it advertised
+`GENERATION_MODEL=gemini-2.5-flash` (the code pins 3.6 in `client.py`) and a
+`DAILY_SPEND_CAP_USD` that no module reads. A config template naming unused
+variables is worse than no template: it looks like a control. Rewritten to
+list only `GEMINI_API_KEY`, the one variable `make_client()` checks. On the
+free tier there is no bill to cap; if billing is introduced, the cap gets
+enforced in code first and documented here second, never the reverse.

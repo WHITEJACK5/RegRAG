@@ -15,7 +15,8 @@ with sessions; the window end (Sun 6 Dec) does not.
 | D9 · Thu 19 Nov | `evalkit`: Recall@k, MRR, nDCG@k, bootstrap CI, with tests | ✅ DONE (63 tests) |
 | D10 · Fri 20 Nov | golden set to 40 questions; retrieval scoring; first ablation rows | ✅ DONE (40: 14/10/8/8; dense/BM25/hybrid scored; 69 tests) |
 | D11 · Sat 21 Nov | cross-encoder reranker; measure CPU latency; keep-or-remove decision | ✅ DONE (78 tests; p95 68.3 s; removed) |
-| D12–D13 · Tue–Wed 24–25 Nov | generation: JSON contract, instruction hierarchy, quote-based citations | ☐ |
+| D12 · Tue 24 Nov | generation JSON contract · instruction hierarchy · live one-question smoke | ✅ DONE (115 tests; G001 18.16 s, n=1) |
+| D13 · Wed 25 Nov | wire retrieval → prompt → generation; render citations and refusals | ☐ |
 | D14 · Thu 26 Nov | citation validator; one retry; fallback to refusal | ☐ |
 | D15 · Fri 27 Nov | judge rubric; hand-label 20 answers; judge agreement reported | ☐ |
 | D16 · Mon 30 Nov | refusal threshold tuned on the unanswerable set | ☐ |

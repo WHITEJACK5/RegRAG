@@ -6,7 +6,7 @@ Citation-grounded question answering over Indian retail-lending regulation
 **Claim:** every answer carries page-level citations with a verbatim quote that
 code verifies; when the corpus does not support an answer, the system refuses.
 
-**Status:** mid-build (D11 of 20 · 9 Nov – 6 Dec 2026). Corpus parsed (405 blocks) and chunked (236 chunks); dense BGE-M3 index built; BM25 + RRF fusion built; `evalkit` (Recall@6, MRR, nDCG@6, bootstrap CI, paired bootstrap) tested; 40-question golden set; reranker measured and removed (p95 68.3 s). Full README with results, evaluation and ablation tables lands at the end of the build window.
+**Status:** mid-build (D12 of 20 · 9 Nov – 6 Dec 2026). Corpus parsed (405 blocks) and chunked (236 chunks); dense BGE-M3 index built; BM25 + RRF fusion built; `evalkit` (Recall@6, MRR, nDCG@6, bootstrap CI, paired bootstrap) tested; 40-question golden set; reranker measured and removed (p95 68.3 s); generation contract live on Gemini 3.6 Flash (Pydantic-validated JSON with quote-based citations; G001 smoke 18.16 s, n = 1). Full README with results, evaluation and ablation tables lands at the end of the build window.
 
 - Educational project. Not legal or financial advice.
 - Public RBI documents; PDFs are never committed to git (see `data/MANIFEST.json`
