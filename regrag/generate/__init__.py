@@ -1,0 +1,1 @@
+"""Generation: prompt construction, JSON contract, and the model client."""
