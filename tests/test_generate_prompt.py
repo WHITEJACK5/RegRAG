@@ -120,3 +120,35 @@ def test_accepts_a_real_corpus_chunk():
     chunk = load_chunks()[0]
     prompt = build_prompt("Q", [chunk])
     assert chunk["chunk_id"] in prompt.user
+
+PAGED_BLOCKS = {
+    "b1": {"block_id": "b1", "page": 1, "text": "First page sentence."},
+    "b2": {"block_id": "b2", "page": 2, "text": "Second page sentence."},
+}
+PAGED_CHUNK = {
+    "chunk_id": "doc_c0000",
+    "doc_id": "doc",
+    "pages": [1, 2],
+    "section": "1. Test",
+    "is_table": False,
+    "text": "First page sentence.\n\nSecond page sentence.",
+    "block_ids": ["b1", "b2"],
+}
+
+
+def test_blocks_supply_page_markers():
+    prompt = build_prompt("Q", [PAGED_CHUNK], PAGED_BLOCKS)
+    assert "[page 1]" in prompt.user
+    assert "[page 2]" in prompt.user
+    assert prompt.user.index("[page 1]") < prompt.user.index("[page 2]")
+
+
+def test_without_blocks_the_body_is_unchanged():
+    prompt = build_prompt("Q", [PAGED_CHUNK])
+    assert "[page" not in prompt.user
+    assert PAGED_CHUNK["text"] in prompt.user
+
+
+def test_system_forbids_quoting_markers():
+    prompt = build_prompt("Q", CHUNKS)
+    assert "must never appear inside a quote" in prompt.system
