@@ -1,0 +1,106 @@
+"""One end-to-end live answer using real hybrid retrieval.
+
+This is the D13 integration smoke, not an evaluation: n = 1. The trace keeps
+retrieved ids, page sets, per-stage timings, and the SDK's token usage so D18
+can compare a real retrieval-and-generation sample against D12's gold-chunk
+smoke.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from dotenv import load_dotenv
+
+from regrag.generate.client import MODEL_NAME, make_client
+from regrag.ingest.blocks import load_blocks
+from regrag.pipeline import answer_question
+from regrag.retrieve.retriever import HybridRetriever
+
+GOLDEN = ROOT / "data" / "golden" / "golden_set_v1.jsonl"
+OUT = ROOT / "data" / "eval" / "rag_smoke_v1.json"
+
+
+def main() -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    load_dotenv()
+
+    rows = [
+        json.loads(line)
+        for line in GOLDEN.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    row = next(r for r in rows if r["type"] != "unanswerable")
+    question = " ".join(sys.argv[1:]).strip() or row["question"]
+
+    retriever = HybridRetriever.load()
+    blocks = load_blocks()
+    client = make_client()
+
+    result = answer_question(
+        question,
+        retriever=retriever,
+        client=client,
+        block_map=blocks,
+    )
+
+    payload = {
+        "model": MODEL_NAME,
+        "q_id": row["q_id"] if question == row["question"] else None,
+        "question": question,
+        "load_seconds": round(retriever.load_seconds, 3),
+        "gold_chunks": row["gold_chunks"],
+        "gold_retrieved": any(
+            chunk["chunk_id"] in row["gold_chunks"]
+            for chunk in result.retrieval.chunks
+        ),
+        "retrieval": {
+            "chunks": [
+                {
+                    "chunk_id": chunk["chunk_id"],
+                    "doc_id": chunk["doc_id"],
+                    "pages": chunk["pages"],
+                    "section": chunk["section"],
+                }
+                for chunk in result.retrieval.chunks
+            ],
+            "fused": result.retrieval.fused,
+            "dense_top": result.retrieval.dense_hits[:6],
+            "bm25_top": result.retrieval.bm25_hits[:6],
+            "timings": result.retrieval.timings,
+        },
+        "prompt_chars": {
+            "system": len(result.prompt.system),
+            "user": len(result.prompt.user),
+        },
+        "answer": result.answer.model_dump(),
+        "rendered": result.rendered,
+        "usage": result.usage,
+        "timings": result.timings,
+    }
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(
+        json.dumps(payload, indent=1, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+    print(f"question: {question}")
+    print("retrieved:")
+    for chunk in result.retrieval.chunks:
+        print(f"  {chunk['chunk_id']}  pages={chunk['pages']}")
+    print(f"timings: {result.timings}")
+    print(f"usage: {result.usage}")
+    print()
+    print(result.rendered)
+    print()
+    print(f"wrote {OUT.relative_to(ROOT)}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
