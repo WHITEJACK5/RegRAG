@@ -1,7 +1,6 @@
 File content — replace all of docs\ABLATION.md
 
 # Retrieval ablation — dense vs BM25 vs RRF hybrid, and the reranker
-
 First retrieval numbers for RegRAG, produced on D10 (Fri 20 Nov 2026) over the
 40-question golden set. D11 (Sat 21 Nov 2026) adds the cross-encoder experiment.
 The 32 answerable rows are scored here; the 8 unanswerables have no gold chunks

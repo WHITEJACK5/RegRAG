@@ -354,3 +354,54 @@ variables is worse than no template: it looks like a control. Rewritten to
 list only `GEMINI_API_KEY`, the one variable `make_client()` checks. On the
 free tier there is no bill to cap; if billing is introduced, the cap gets
 enforced in code first and documented here second, never the reverse.
+
+## D13 — Page markers are derived at prompt time, not stored (2026-11-23)
+
+The corpus has 66 chunks spanning more than one page. The prompt exposed only
+`pages="9,10"`, so the model had to guess where page 9 ended; D14 would then
+reject a correct page-10 quote cited as page 9. The fix walks `block_ids`,
+finds each block's text in the chunk, and inserts `[page N]` at the transition.
+Eighteen KYC chunks contain a split oversized block whose full text is absent;
+their page is held pending until the next locatable block anchors it. The
+derivation reproduced the metadata page list for all 236 chunks, so no chunk
+text changed and no embedding was recomputed. `page_segments` raises if the
+derived pages disagree with `chunk["pages"]`: a marker on the wrong side of a
+break is worse than no marker.
+
+## D13 — One retriever owns process state; the trace carries timings and usage (2026-11-23)
+
+`HybridRetriever` loads BGE-M3, FAISS, the id map, BM25, and the chunk map once
+per process. It rejects an id order that does not match the chunk order before
+any search, because RRF over misaligned rows is silent nonsense. `search`
+returns the full chunk dicts plus dense, BM25, and fused rankings and per-stage
+timings; the prompt and D14 both need text, pages, section, and block ids, and
+D18 needs distributions rather than remembered numbers. `answer_question`
+composes retrieval, prompt, generation, and rendering with explicit
+dependencies, so the unit tests use fakes and the live script uses the real
+objects. Rendering collapses whitespace for layout only; D14 checks the
+original quote, not the rendered line.
+
+## D13 — Usage must include thinking tokens (2026-11-23)
+
+The first live D13 call reported `prompt 3252 + candidates 97 = 3349` against
+`total 4184`. The missing 835 were thinking tokens; the second call reconciled
+exactly at `3252 + 98 + 700 = 4050`. A cost table built from prompt and
+candidate counts alone would undercount every call. `USAGE_FIELDS` now captures
+cached, tool-use, and thinking counts when the SDK reports them, and a refusal
+still records usage because refusal tokens are spent.
+
+## D13 — Live smoke: wiring works, retrieval missed G001's gold chunk (2026-11-23)
+
+The real pipeline answered G001 in 4.25 s (retrieval 0.35 s, generation 3.90 s)
+on the second run, citing synthetic policy page 0 with a verbatim quote. The
+hybrid top-6 did **not** contain G001's gold chunk
+`rbi_digital_lending_2025_c0007`; the answer described SahiCredit's disbursal
+rule, not the RBI rule with its statutory and co-lending exceptions. The
+artifact records `gold_retrieved: false`. This is a retrieval-quality finding,
+not a wiring failure: D13 proves the path, D18 measures the evidence. The first
+run's retrieval took 1.9 s and the second 0.35 s, consistent with first-call
+warm-up; n = 2 is not a latency distribution. `PROJECT_RULES.md` now states the
+actual cost control: the free tier has no billing account, so there is no
+billable spend and no code-level cap to pretend otherwise. The leaked
+`File content — replace all of docs\ABLATION.md` line was removed in the same
+docs commit; a green suite does not review prose.

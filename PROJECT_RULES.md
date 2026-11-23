@@ -14,8 +14,10 @@ Source of truth: the RegRAG Project Specification + Project Guide
 - Secrets never in git: `.env` is ignored; only `.env.example` is committed.
 - PDFs never committed to git; `data/MANIFEST.json` records source + SHA-256.
 - Never cut: citation validator, unanswerable golden questions, injection suite.
-- Cost: Gemini free tier for now; spend cap set in .env before D12 generation.
-
+- Cost: Gemini free tier; no billing account is attached, so spend is capped at
+  zero. The old `.env` spend-cap variable was removed because no code read it;
+  do not reintroduce a control the code does not enforce.
+  
 ## Working format
 - One dev (WHITEJACK5) + AI tutor (opencode). Commands run by the dev; AI reads
   real outputs before every next step. Learning is a deliverable, not a side effect.

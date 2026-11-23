@@ -3,10 +3,12 @@
 Citation-grounded question answering over Indian retail-lending regulation
 (RBI Master Directions / circulars) and a synthetic internal lending policy.
 
-**Claim:** every answer carries page-level citations with a verbatim quote that
-code verifies; when the corpus does not support an answer, the system refuses.
+**Claim (target, not yet met):** every answer will carry page-level citations
+with a verbatim quote that code verifies; when the corpus does not support an
+answer, the system refuses. The validator that makes this true is D14; until
+then, treat the guarantee as the design target, not a measured property.
 
-**Status:** mid-build (D12 of 20 · 9 Nov – 6 Dec 2026). Corpus parsed (405 blocks) and chunked (236 chunks); dense BGE-M3 index built; BM25 + RRF fusion built; `evalkit` (Recall@6, MRR, nDCG@6, bootstrap CI, paired bootstrap) tested; 40-question golden set; reranker measured and removed (p95 68.3 s); generation contract live on Gemini 3.6 Flash (Pydantic-validated JSON with quote-based citations; G001 smoke 18.16 s, n = 1). Full README with results, evaluation and ablation tables lands at the end of the build window.
+**Status:** mid-build (D13 of 20 · 9 Nov – 6 Dec 2026). Corpus parsed (405 blocks) and chunked (236 chunks); dense BGE-M3 index built; BM25 + RRF fusion built; `evalkit` (Recall@6, MRR, nDCG@6, bootstrap CI, paired bootstrap) tested; 40-question golden set; reranker measured and removed (p95 68.3 s); generation contract live on Gemini 3.6 Flash (Pydantic-validated JSON with quote-based citations). D13 wires real hybrid retrieval through the prompt to generation and renders citations/refusals; page markers are derived from source blocks without re-embedding, and the trace records per-stage timings plus SDK token usage including thinking tokens. Live smoke: 4.25 s total, n = 2; G001's gold chunk was not in the top 6, so retrieval quality remains D18's question. Full README with results, evaluation and ablation tables lands at the end of the build window.
 
 - Educational project. Not legal or financial advice.
 - Public RBI documents; PDFs are never committed to git (see `data/MANIFEST.json`
