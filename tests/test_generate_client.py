@@ -1,4 +1,5 @@
 import json
+from types import SimpleNamespace
 
 import pytest
 
@@ -6,6 +7,7 @@ from regrag.generate.client import (
     MODEL_NAME,
     GenerationError,
     generate_answer,
+    generate_answer_with_usage,
     make_client,
 )
 from regrag.generate.prompt import Prompt
@@ -41,13 +43,14 @@ def refusal() -> dict:
 
 
 class FakeResponse:
-    def __init__(self, text):
+    def __init__(self, text, usage_metadata=None):
         self.text = text
+        self.usage_metadata = usage_metadata
 
 
 class FakeModels:
-    def __init__(self, text):
-        self.response = FakeResponse(text)
+    def __init__(self, text, usage_metadata=None):
+        self.response = FakeResponse(text, usage_metadata)
         self.calls = []
 
     def generate_content(self, **kwargs):
@@ -56,8 +59,8 @@ class FakeModels:
 
 
 class FakeClient:
-    def __init__(self, text):
-        self.models = FakeModels(text)
+    def __init__(self, text, usage_metadata=None):
+        self.models = FakeModels(text, usage_metadata)
 
 
 def test_generate_answer_parses_valid_json():
@@ -115,3 +118,52 @@ def test_make_client_requires_a_key(monkeypatch):
     monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
     with pytest.raises(RuntimeError, match="GEMINI_API_KEY is not set"):
         make_client()
+
+def test_usage_variant_returns_the_answer_and_an_empty_usage_map():
+    result = generate_answer_with_usage(FakeClient(json.dumps(payload())), PROMPT)
+    assert isinstance(result.answer, Answer)
+    assert result.usage == {}
+
+
+def test_usage_metadata_is_extracted_from_the_response():
+    metadata = SimpleNamespace(
+        prompt_token_count=3252,
+        candidates_token_count=97,
+        thoughts_token_count=835,
+        total_token_count=4184,
+        cached_content_token_count=None,
+    )
+    result = generate_answer_with_usage(
+        FakeClient(json.dumps(payload()), usage_metadata=metadata), PROMPT
+    )
+    assert result.usage == {
+        "prompt_token_count": 3252,
+        "candidates_token_count": 97,
+        "thoughts_token_count": 835,
+        "total_token_count": 4184,
+    }
+
+
+def test_usage_drops_non_integer_values():
+    metadata = SimpleNamespace(
+        prompt_token_count=None,
+        candidates_token_count="30",
+        total_token_count=150,
+    )
+    result = generate_answer_with_usage(
+        FakeClient(json.dumps(payload()), usage_metadata=metadata), PROMPT
+    )
+    assert result.usage == {"total_token_count": 150}
+
+
+def test_usage_is_captured_on_a_refusal():
+    metadata = SimpleNamespace(
+        prompt_token_count=10,
+        candidates_token_count=5,
+        total_token_count=15,
+    )
+    result = generate_answer_with_usage(
+        FakeClient(json.dumps(refusal()), usage_metadata=metadata), PROMPT
+    )
+    assert result.answer.refuse is True
+    assert result.usage["total_token_count"] == 15
