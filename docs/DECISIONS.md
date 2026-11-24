@@ -405,3 +405,72 @@ actual cost control: the free tier has no billing account, so there is no
 billable spend and no code-level cap to pretend otherwise. The leaked
 `File content — replace all of docs\ABLATION.md` line was removed in the same
 docs commit; a green suite does not review prose.
+
+## D14 — Page text is rebuilt from blocks, not from chunk text (2026-11-24)
+
+A citation commits to one page, but a chunk may span two. Reconstructing pages
+from chunk text would duplicate the chunker's overlap and, in the 18 KYC
+chunks that hold only part of an oversized block, would either miss the
+split-away text or repeat it. `build_page_index` regroups the same source
+blocks the chunker used by `(doc_id, page)`, joins them in block order, and
+keeps the synthetic policy's page 0. The index has 214 page keys across five
+documents, and a corpus test asserts every page named by any chunk has indexed
+text. Block order is numeric on the `_b<number>` suffix; lexical order would
+put `_b10` before `_b9`, and a test pins that.
+
+## D14 — Two independent checks per citation (2026-11-24)
+
+The first check requires the quote to appear in a supplied chunk for the cited
+document whose `pages` contains the cited page; this bounds the answer to
+evidence the model actually saw. The second requires the quote to appear in
+the parsed text of that page; this catches a quote that is genuinely inside a
+two-page excerpt but sits on the other side of the break. Both normalise
+whitespace only; case and punctuation stay exact. A quote containing a page
+marker is rejected, and a quote spanning a page break is rejected on both
+pages because it lies entirely on neither. A refusal passes vacuously with
+zero citations. The validator checks attribution, not entailment: a genuine
+quote can still fail to support its claim, and D15's judge owns that question.
+
+## D14 — One repair with the same evidence; fallback is code-built (2026-11-24)
+
+The repair prompt reuses the first user message byte-for-byte and appends the
+violations to the system instruction. If the retry could see different
+excerpts, "repair" would be a second unlogged answer with a different evidence
+set. Violation quotes are JSON-escaped so a newline cannot break the
+instruction structure; semantic injection remains D17's problem. After one
+failed repair the pipeline returns a refusal constructed in code, never a
+model answer with unverified citations. `validations` keeps one report per
+attempt; `validation` is the last model answer's report, not the fallback's.
+
+## D14 — Schema and provider errors are not retried (2026-11-24)
+
+`SchemaError` occurs before citations exist, and
+`generate_answer_with_usage` cannot report usage for a response it could not
+parse; retrying would spend tokens missing from the trace. `APIError` and
+`GenerationError` propagate for the same reason: an outage must not be
+disguised as a refusal. The boundary was exercised by reality: five live
+attempts on 24 Nov returned `503 UNAVAILABLE`, the pipeline raised
+`ServerError`, and no artifact was written. D19 owns the circuit breaker and
+the user-facing retry policy; D14 does not hide the failure.
+
+## D14 — Usage is summed across attempts; the dead cap constant is gone (2026-11-24)
+
+A repair spends a second call, so recording only the final response would
+undercount the day's cost. `_sum_usage` adds every field the SDK reports,
+including thinking tokens, and a fallback refusal still records both calls.
+The unused `MAX_ATTEMPTS = 2` was removed before commit: the two attempts are
+structural (initial plus one repair), and a named constant the code never
+reads is the same defect as the old `.env` spend cap. Tests assert the sum and
+the fallback's usage.
+
+## D14 — The saved D13 answer passes the validator; the live run is pending (2026-11-24)
+
+Replaying the D13 artifact's answer through `validate_answer` with the real
+six chunks and the real page index returned `ok=True, checked=1,
+violations=[]`. The synthetic page-0 quote was verbatim and correctly
+attributed, so the validator accepts real model output and the page-0 sentinel
+works outside a fixture. This is not a substitute for the live D14 call: it
+does not show that the current model will produce a valid answer, and it
+exercises neither repair nor fallback. Five live attempts returned 503; the
+artifact remains the D13 run, and the fresh trace is the first task of the
+next session, before D15 labels anything.

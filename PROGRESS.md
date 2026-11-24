@@ -17,10 +17,16 @@ with sessions; the window end (Sun 6 Dec) does not.
 | D11 · Sat 21 Nov | cross-encoder reranker; measure CPU latency; keep-or-remove decision | ✅ DONE (78 tests; p95 68.3 s; removed) |
 | D12 · Tue 24 Nov | generation JSON contract · instruction hierarchy · live one-question smoke | ✅ DONE (115 tests; G001 18.16 s, n=1) |
 | D13 · Wed 25 Nov | wire retrieval → prompt → generation; render citations and refusals | ✅ DONE (151 tests; live smoke 4.25 s, n=2; G001 gold chunk not retrieved) |
-| D14 · Thu 26 Nov | citation validator; one retry; fallback to refusal | ☐ |
+| D14 · Tue 24 Nov | citation validator; one retry; fallback to refusal | ✅ CODE DONE · live smoke pending (199 tests; saved D13 answer passes offline; Gemini 503) |
 | D15 · Fri 27 Nov | judge rubric; hand-label 20 answers; judge agreement reported | ☐ |
 | D16 · Mon 30 Nov | refusal threshold tuned on the unanswerable set | ☐ |
 | D17 · Tue 1 Dec | PII redaction; 10-attack injection suite | ☐ |
 | D18 · Wed 2 Dec | full evaluation run; `eval_report.md`; CI gate; break it once on purpose | ☐ |
 | D19 · Thu 3 Dec | deploy; streaming UI; disclaimer; request caps + per-IP rate limit | ☐ |
 | D20 · Fri 4 – Sun 6 Dec | README (full skeleton), architecture diagram, blog post, demo video; freeze Sat | ☐ |
+
+**Pre-D16 debt (Thu 26–Fri 27 Nov):** resolve the 12 `VERIFY-D3` flags,
+re-chunk and re-embed the 9 synthetic chunks, fix the KYC `c0029`–`c0042`
+section metadata, add regression tests, and re-score the affected rows. This
+is prerequisite work, not a new day.
+
