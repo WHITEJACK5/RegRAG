@@ -1,9 +1,12 @@
 """One end-to-end live answer using real hybrid retrieval.
 
-This is the D13 integration smoke, not an evaluation: n = 1. The trace keeps
-retrieved ids, page sets, per-stage timings, and the SDK's token usage so D18
-can compare a real retrieval-and-generation sample against D12's gold-chunk
-smoke.
+This is the D14 integration smoke, not an evaluation: n = 1. The trace keeps
+retrieved ids, page sets, every validation report, the attempt count, the
+fallback flag, per-stage timings, and the SDK's token usage so D18 can compare
+a real retrieval-and-generation sample against D12's gold-chunk smoke.
+
+A passing validator means the quotes were attributed correctly. It does not
+mean the quotes support the claims; that is D15's judge.
 """
 from __future__ import annotations
 
@@ -78,6 +81,20 @@ def main() -> int:
             "system": len(result.prompt.system),
             "user": len(result.prompt.user),
         },
+        "repair_prompt_chars": (
+            {
+                "system": len(result.repair_prompt.system),
+                "user": len(result.repair_prompt.user),
+            }
+            if result.repair_prompt is not None
+            else None
+        ),
+        "validation": [
+            report.to_dict() for report in result.validations
+        ],
+        "attempts": result.attempts,
+        "repaired": result.repaired,
+        "fallback": result.fallback,
         "answer": result.answer.model_dump(),
         "rendered": result.rendered,
         "usage": result.usage,
@@ -95,6 +112,19 @@ def main() -> int:
         print(f"  {chunk['chunk_id']}  pages={chunk['pages']}")
     print(f"timings: {result.timings}")
     print(f"usage: {result.usage}")
+    print(
+        f"attempts: {result.attempts}  repaired={result.repaired}  "
+        f"fallback={result.fallback}"
+    )
+    for number, report in enumerate(result.validations, start=1):
+        verdict = "pass" if report.ok else "FAIL"
+        print(
+            f"validation {number}: {verdict} "
+            f"({report.checked} citation(s), "
+            f"{len(report.violations)} violation(s))"
+        )
+        for violation in report.violations:
+            print(f"  {violation.describe()}")
     print()
     print(result.rendered)
     print()
