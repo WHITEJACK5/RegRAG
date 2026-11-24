@@ -1,10 +1,11 @@
-"""D13 pipeline contracts, run with a fake retriever and fake client."""
+"""D14 pipeline contracts: validation, one repair, fallback refusal."""
 import json
 from types import SimpleNamespace
 
 import pytest
 
-from regrag.pipeline import answer_question
+from regrag.generate.schema import SchemaError
+from regrag.pipeline import FALLBACK_REASON, answer_question
 from regrag.retrieve.retriever import Retrieval
 
 CHUNKS = [
@@ -21,9 +22,36 @@ CHUNKS = [
 BLOCKS = {
     "b1": {
         "block_id": "b1",
+        "doc_id": "doc",
         "page": 1,
         "text": "Cooling-off lasts at least one day.",
     }
+}
+
+TWO_PAGE_CHUNKS = [
+    {
+        "chunk_id": "doc_c0001",
+        "doc_id": "doc",
+        "pages": [1, 2],
+        "section": "1. Test",
+        "is_table": False,
+        "text": "First page sentence.\n\nSecond page sentence.",
+        "block_ids": ["b1", "b2"],
+    }
+]
+TWO_PAGE_BLOCKS = {
+    "b1": {
+        "block_id": "b1",
+        "doc_id": "doc",
+        "page": 1,
+        "text": "First page sentence.",
+    },
+    "b2": {
+        "block_id": "b2",
+        "doc_id": "doc",
+        "page": 2,
+        "text": "Second page sentence.",
+    },
 }
 
 
@@ -38,6 +66,40 @@ def payload():
                         "page": 1,
                         "quote": "at least one day",
                     }
+                ],
+            }
+        ],
+        "refuse": False,
+        "reason": "",
+    }
+
+
+def bad_payload():
+    return {
+        "claims": [
+            {
+                "text": "Cooling-off lasts at least one day.",
+                "citations": [
+                    {
+                        "doc_id": "doc",
+                        "page": 1,
+                        "quote": "not in the excerpt",
+                    }
+                ],
+            }
+        ],
+        "refuse": False,
+        "reason": "",
+    }
+
+
+def page_payload(page, quote):
+    return {
+        "claims": [
+            {
+                "text": "The second page has a sentence.",
+                "citations": [
+                    {"doc_id": "doc", "page": page, "quote": quote}
                 ],
             }
         ],
@@ -78,18 +140,22 @@ class FakeResponse:
 
 
 class FakeModels:
-    def __init__(self, text, usage_metadata=None):
-        self.response = FakeResponse(text, usage_metadata)
+    def __init__(self, texts, usage_metadata=None):
+        self.responses = [
+            FakeResponse(text, usage_metadata) for text in texts
+        ]
         self.calls = []
 
     def generate_content(self, **kwargs):
         self.calls.append(kwargs)
-        return self.response
+        if not self.responses:
+            raise AssertionError("client called more times than scripted")
+        return self.responses.pop(0)
 
 
 class FakeClient:
-    def __init__(self, text, usage_metadata=None):
-        self.models = FakeModels(text, usage_metadata)
+    def __init__(self, *texts, usage_metadata=None):
+        self.models = FakeModels(list(texts), usage_metadata)
 
 
 def run(text=None, usage_metadata=None, **kwargs):
@@ -107,6 +173,29 @@ def run(text=None, usage_metadata=None, **kwargs):
     return result, client
 
 
+def run_script(*texts, usage_metadata=None, **kwargs):
+    client = FakeClient(*texts, usage_metadata=usage_metadata)
+    result = answer_question(
+        "What is the cooling-off period?",
+        retriever=FakeRetriever(),
+        client=client,
+        block_map=BLOCKS,
+        **kwargs,
+    )
+    return result, client
+
+
+def run_with(chunks, blocks, *texts, usage_metadata=None):
+    client = FakeClient(*texts, usage_metadata=usage_metadata)
+    result = answer_question(
+        "Q",
+        retriever=FakeRetriever(chunks=chunks),
+        client=client,
+        block_map=blocks,
+    )
+    return result, client
+
+
 def test_pipeline_returns_evidence_prompt_and_render():
     result, _ = run()
     assert result.question == "What is the cooling-off period?"
@@ -115,6 +204,8 @@ def test_pipeline_returns_evidence_prompt_and_render():
     )
     assert result.rendered.startswith("1. Cooling-off lasts at least one day.")
     assert "[doc p.1]" in result.rendered
+    assert result.validation.ok
+    assert result.attempts == 1
 
 
 def test_pipeline_records_the_retrieval_call():
@@ -144,6 +235,8 @@ def test_pipeline_records_usage_and_stage_timings():
         "retrieval_seconds",
         "prompt_seconds",
         "generation_seconds",
+        "validation_seconds",
+        "repair_prompt_seconds",
         "render_seconds",
         "total_seconds",
     }
@@ -165,6 +258,8 @@ def test_pipeline_renders_a_refusal_and_still_captures_usage():
     assert result.answer.refuse is True
     assert result.rendered == "Refused: The excerpts do not answer this."
     assert result.usage["total_token_count"] == 15
+    assert result.validation.checked == 0
+    assert result.fallback is False
 
 
 def test_blank_question_fails_before_retrieval():
@@ -187,3 +282,130 @@ def test_empty_retrieval_fails_before_generation():
             client=FakeClient(json.dumps(payload())),
             block_map=BLOCKS,
         )
+
+
+def test_valid_answer_uses_one_attempt_and_no_repair():
+    result, client = run()
+    assert result.attempts == 1
+    assert result.repaired is False
+    assert result.fallback is False
+    assert result.repair_prompt is None
+    assert len(result.validations) == 1
+    assert result.validation is result.validations[-1]
+    assert len(client.models.calls) == 1
+
+
+def test_citation_failure_triggers_one_repair():
+    result, client = run_script(
+        json.dumps(bad_payload()),
+        json.dumps(payload()),
+    )
+    assert result.attempts == 2
+    assert result.repaired is True
+    assert result.fallback is False
+    assert len(result.validations) == 2
+    assert not result.validations[0].ok
+    assert result.validations[0].violations[0].code == "quote_not_in_excerpt"
+    assert result.validations[1].ok
+    assert result.answer.refuse is False
+    assert result.rendered.startswith("1. Cooling-off lasts at least one day.")
+    assert len(client.models.calls) == 2
+    first, second = client.models.calls
+    assert first["contents"] == second["contents"]
+    assert "failed citation validation" in second["config"]["system_instruction"]
+    assert "claim 1, citation 1" in second["config"]["system_instruction"]
+    assert result.repair_prompt is not None
+    assert result.repair_prompt.user == result.prompt.user
+
+
+def test_repair_usage_is_summed():
+    metadata = SimpleNamespace(
+        prompt_token_count=100,
+        candidates_token_count=20,
+        thoughts_token_count=10,
+        total_token_count=130,
+    )
+    result, _ = run_script(
+        json.dumps(bad_payload()),
+        json.dumps(payload()),
+        usage_metadata=metadata,
+    )
+    assert result.usage == {
+        "prompt_token_count": 200,
+        "candidates_token_count": 40,
+        "thoughts_token_count": 20,
+        "total_token_count": 260,
+    }
+
+
+def test_failed_repair_falls_back_to_refusal():
+    result, client = run_script(
+        json.dumps(bad_payload()),
+        json.dumps(bad_payload()),
+    )
+    assert result.attempts == 2
+    assert result.repaired is False
+    assert result.fallback is True
+    assert result.answer.refuse is True
+    assert result.answer.claims == []
+    assert result.answer.reason == FALLBACK_REASON
+    assert result.rendered == f"Refused: {FALLBACK_REASON}"
+    assert len(result.validations) == 2
+    assert not result.validations[0].ok
+    assert not result.validations[1].ok
+    assert len(client.models.calls) == 2
+
+
+def test_fallback_usage_includes_both_calls():
+    metadata = SimpleNamespace(
+        prompt_token_count=10,
+        candidates_token_count=5,
+        total_token_count=15,
+    )
+    result, _ = run_script(
+        json.dumps(bad_payload()),
+        json.dumps(bad_payload()),
+        usage_metadata=metadata,
+    )
+    assert result.usage["total_token_count"] == 30
+    assert result.usage["prompt_token_count"] == 20
+
+
+def test_schema_error_is_not_retried():
+    client = FakeClient("not json")
+    with pytest.raises(SchemaError):
+        answer_question(
+            "Q",
+            retriever=FakeRetriever(),
+            client=client,
+            block_map=BLOCKS,
+        )
+    assert len(client.models.calls) == 1
+
+
+def test_schema_error_during_repair_is_not_swallowed():
+    client = FakeClient(json.dumps(bad_payload()), "not json")
+    with pytest.raises(SchemaError):
+        answer_question(
+            "Q",
+            retriever=FakeRetriever(),
+            client=client,
+            block_map=BLOCKS,
+        )
+    assert len(client.models.calls) == 2
+
+
+def test_page_check_uses_the_parsed_page_index():
+    result, client = run_with(
+        TWO_PAGE_CHUNKS,
+        TWO_PAGE_BLOCKS,
+        json.dumps(page_payload(1, "Second page sentence.")),
+        json.dumps(page_payload(2, "Second page sentence.")),
+    )
+    assert result.attempts == 2
+    assert result.repaired is True
+    assert result.validation.ok
+    assert (
+        result.validations[0].violations[0].code == "quote_not_on_page"
+    )
+    assert len(client.models.calls) == 2
