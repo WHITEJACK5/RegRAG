@@ -1,6 +1,7 @@
 File content — replace all of docs\ABLATION.md
 
 # Retrieval ablation — dense vs BM25 vs RRF hybrid, and the reranker
+
 First retrieval numbers for RegRAG, produced on D10 (Fri 20 Nov 2026) over the
 40-question golden set. D11 (Sat 21 Nov 2026) adds the cross-encoder experiment.
 The 32 answerable rows are scored here; the 8 unanswerables have no gold chunks
@@ -8,18 +9,18 @@ and are scored by refusal in D16.
 
 ## Setup
 
-| item      | value                                                                      |
-| --------- | -------------------------------------------------------------------------- |
-| corpus    | 236 chunks, 5 documents (4 RBI + 1 synthetic)                              |
-| dense     | BGE-M3, 1024-d, L2-normalised, FAISS `IndexFlatIP`                         |
-| sparse    | `BM25Okapi`, identifier-preserving tokenizer                               |
-| fusion    | RRF, k=60, rank-only, ties by `chunk_id`                                   |
-| reranker  | `BAAI/bge-reranker-base`, query-chunk pairs, 512 tokens, CPU               |
-| pool      | top 30 per retriever before fusion; the reranker consumes the fused top 30 |
-| metrics   | Recall@6, MRR, nDCG@6 (binary relevance)                                   |
-| intervals | percentile bootstrap, 1000 resamples, seed 0, 95%                          |
-| artifacts | `data/eval/retrieval_v1.json`, `data/eval/rerank_v1.json`                  |
-| runs      | `python scripts/score_retrieval.py`, `python scripts/score_rerank.py`      |
+| item      | value                                                                                 |
+| --------- | ------------------------------------------------------------------------------------- |
+| corpus    | 230 chunks after the D14 re-chunk (236 at D10/D11), 5 documents (4 RBI + 1 synthetic) |
+| dense     | BGE-M3, 1024-d, L2-normalised, FAISS `IndexFlatIP`                                    |
+| sparse    | `BM25Okapi`, identifier-preserving tokenizer                                          |
+| fusion    | RRF, k=60, rank-only, ties by `chunk_id`                                              |
+| reranker  | `BAAI/bge-reranker-base`, query-chunk pairs, 512 tokens, CPU                          |
+| pool      | top 30 per retriever before fusion; the reranker consumes the fused top 30            |
+| metrics   | Recall@6, MRR, nDCG@6 (binary relevance)                                              |
+| intervals | percentile bootstrap, 1000 resamples, seed 0, 95%                                     |
+| artifacts | `data/eval/retrieval_v1.json`, `data/eval/rerank_v1.json`                             |
+| runs      | `python scripts/score_retrieval.py`, `python scripts/score_rerank.py`                 |
 
 ## Results — retrievers (D10)
 
@@ -55,6 +56,27 @@ and are scored by refusal in D16.
 5. **Dense's defect is ordering.** The lookup gap was the target for the D11
    cross-encoder. D11 improved lookup sharply but regressed multihop and lost
    on latency; see below.
+
+## Re-score after the D14 re-chunk (25 Nov 2026)
+
+The corpus was re-parsed (411 blocks) and re-chunked (230 chunks), and the
+dense index rebuilt at 230x1024. Re-running `score_retrieval.py` over the same
+40 rows (32 answerable) gives:
+
+| slice    | system | n   | Recall@6             | MRR                  | nDCG@6               |
+| -------- | ------ | --- | -------------------- | -------------------- | -------------------- |
+| overall  | dense  | 32  | 0.901 [0.807, 0.969] | 0.691 [0.571, 0.800] | 0.717 [0.624, 0.813] |
+| overall  | bm25   | 32  | 0.953 [0.875, 1.000] | 0.819 [0.719, 0.917] | 0.850 [0.760, 0.930] |
+| overall  | hybrid | 32  | 0.943 [0.859, 1.000] | 0.849 [0.755, 0.932] | 0.853 [0.773, 0.926] |
+| lookup   | dense  | 14  | 0.929 [0.786, 1.000] | 0.607 [0.417, 0.804] | 0.687 [0.518, 0.850] |
+| lookup   | bm25   | 14  | 0.929 [0.786, 1.000] | 0.857 [0.679, 0.965] | 0.876 [0.707, 0.974] |
+| lookup   | hybrid | 14  | 0.929 [0.786, 1.000] | 0.810 [0.619, 0.952] | 0.840 [0.671, 0.964] |
+| multihop | dense  | 10  | 0.783 [0.600, 0.934] | 0.770 [0.580, 0.921] | 0.690 [0.515, 0.843] |
+| multihop | bm25   | 10  | 0.950 [0.850, 1.000] | 0.753 [0.557, 0.933] | 0.794 [0.638, 0.926] |
+| multihop | hybrid | 10  | 0.917 [0.800, 1.000] | 0.900 [0.800, 1.000] | 0.841 [0.712, 0.944] |
+| numeric  | dense  | 8   | 1.000 [1.000, 1.000] | 0.740 [0.479, 0.917] | 0.804 [0.608, 0.938] |
+| numeric  | bm25   | 8   | 1.000 [1.000, 1.000] | 0.833 [0.667, 1.000] | 0.875 [0.750, 1.000] |
+| numeric  | hybrid | 8   | 1.000 [1.000, 1.000] | 0.854 [0.667, 1.000] | 0.891 [0.753, 1.000] |
 
 ## Results — reranker (D11)
 
@@ -114,7 +136,11 @@ ceiling (Recall@30 of the hybrid pool): **1.000**. Paired MRR gain
 - **Raw chunk text.** The reranker sees PDF footer artifacts and 512-token
   truncation. Cleaning the text could change the ordering, but would not change
   the latency verdict.
-- **One model, one hardware profile.** `bge-reranker-base` on this 12-thread
+- **Two builds are mixed in this file.** The D10/D11 tables describe the
+  236-chunk build; the 25 Nov re-score describes the 230-chunk build. Compare
+  conclusions, not cells.
+- **One model, one hardware profile.**
+  `bge-reranker-base` on this 12-thread
   CPU. A GPU or a much smaller model could change the trade-off; the decision
   is for this deployment target, not a universal claim.
 
@@ -123,9 +149,9 @@ ceiling (Recall@30 of the hybrid pool): **1.000**. Paired MRR gain
 Keep hybrid. Remove the reranker from the serving path: three independent
 failures of the pre-registered rule (gain < 0.03, paired CI includes zero,
 p95 68.3 s > 1.0 s). The code and artifact stay in the repo as an experiment;
-D12+ uses hybrid top-6 without reranking. If the deployment hardware changes
-enough to cut latency by ~68×, re-run `score_rerank.py` and re-apply the same
-rule.
+D12+ uses hybrid top-6 without reranking.rule. The 25 Nov re-score on the 230-chunk build keeps hybrid: it now leads
+overall MRR (0.849) and nDCG (0.853), and BM25's Recall@6 edge is one chunk.
+If the deployment hardware changes
 
 ## Reproduce
 
