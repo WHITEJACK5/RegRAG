@@ -24,12 +24,16 @@ v2 fixes, each traced to the D3 hand-check:
     7. table/text duplicate removal        (FPC index in two forms)
 
 Known limitations (logged for the README):
-    - inline vertical-stamp letters inside words (e.g. 'basWis') are not repaired
     - chapter names that merge with following text yield 'Chapter N' only
+
+The red "Withdrawn" stamp is removed by colour before extraction (see
+source_status.without_stamp); its status is recorded in MANIFEST.json.
 """
 import json
 import re
 from pathlib import Path
+
+from regrag.ingest.source_status import without_stamp
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 DATA = ROOT / "data"
@@ -38,7 +42,7 @@ OUT = DATA / "parsed"
 TOP_RE = re.compile(r"^(\d{1,2})\.\s+([A-Z][^.]{2,58})$")
 SUB_RE = re.compile(r"^(\d{1,2}\.\d{1,2})\s+([A-Z][^.]{2,58})$")
 LETTER_RE = re.compile(r"^([A-Z])\.\s+([A-Z][^.]{2,58})$")
-CHAPTER_RE = re.compile(r"^CHAPTER\s+([IVXLC]+)\b\s*(.*)$")
+CHAPTER_RE = re.compile(r"^Chapter\s+([IVXLC]+)\b\s*(.*)$", re.IGNORECASE)
 FOOTNOTE_RE = re.compile(r"^\d?\s?(Amended|Inserted)\s+vide")
 PAGE_NO_RE = re.compile(r"^\d{1,3}$")
 STAMP_RE = re.compile(r"^(?:[A-Za-z]\s+){4,}[A-Za-z]$")
@@ -133,6 +137,7 @@ def parse_document(pdf_path: Path, entry: dict) -> tuple[list[dict], dict]:
     with pdfplumber.open(pdf_path) as pdf:
         for page in pdf.pages:
             page_no = page.page_number
+            page = without_stamp(page)
             text_blocks: list[dict] = []
             idx = len(blocks)
             buf: list[str] = []
@@ -158,10 +163,10 @@ def parse_document(pdf_path: Path, entry: dict) -> tuple[list[dict], dict]:
                 line = _fix_mojibake(line)
 
                 m = CHAPTER_RE.match(line)
-                if m:
+                name = m.group(2).strip(" -:") if m else ""
+                if m and (not name or name[0].isupper()):
                     flush()
                     pending_chapter = f"Chapter {m.group(1)}"
-                    name = m.group(2).strip()
                     if name and len(name) <= 30 and not name[-1].isdigit():
                         section_top = section = f"{pending_chapter} - {name}"
                         pending_chapter = None
@@ -169,12 +174,15 @@ def parse_document(pdf_path: Path, entry: dict) -> tuple[list[dict], dict]:
                         section_top = section = pending_chapter
                     buf.append(line)
                     continue
-                if pending_chapter and len(line) <= 40 and not line.endswith("."):
+                if (pending_chapter and len(line) <= 40
+                        and not line.endswith(".") and line[0].isupper()):
                     section = f"{pending_chapter} - {line}"
                     section_top = section
                     pending_chapter = None
 
                 m = TOP_RE.match(line)
+                if m and m.group(2).strip().lower() == "deleted":
+                    m = None
                 if m:
                     flush()
                     section_top = f"{m.group(1)}. {m.group(2).rstrip()}"
