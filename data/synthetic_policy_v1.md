@@ -5,18 +5,24 @@ effective_date: 2026-11-10
 > **SYNTHETIC DOCUMENT — evaluation-corpus only.**
 > SahiCredit Finance Pvt Ltd is not a real company. This policy was written for
 > the RegRAG corpus (educational project, not legal or financial advice).
-> Rules marked `[trace: ...]` must be consistent with the cited RBI document in
-> `data/MANIFEST.json`. Rules marked `[internal]` are this (fictional) lender's
-> own choices. Rules marked `VERIFY-D3` must be confirmed against the parsed RBI
-> PDF before any golden-set question cites them.
+> Rules carrying a `trace:` tag must be consistent with the cited RBI document
+> in `data/MANIFEST.json`. Rules marked `[internal]` are this (fictional)
+> lender's own choices. The register in Section 10 records every internal rule
+> that is deliberately tighter than its regulatory baseline.
+>
+> **Snapshot warning:** all four RBI documents are a dated snapshot. Three carry
+> RBI's red `Withdrawn` stamp; the fourth (Fair Practices Code, 2015) has no
+> stamp but is still a dated edition. See `source_status` in
+> `data/MANIFEST.json`. A traced rule is consistent with the edition in this
+> corpus, not necessarily with the current edition.
 
 | Field          | Value                                                                  |
 | -------------- | ---------------------------------------------------------------------- |
 | doc_id         | `synthetic_policy_v1`                                                  |
-| Version        | 1.0                                                                    |
+| Version        | 1.1                                                                   |
 | Effective date | 2026-11-10                                                             |
 | Policy owner   | Head — Credit Policy (fictional)                                       |
-| Review cycle   | Annual, or immediately upon an RBI reissue (see MANIFEST `status`)     |
+| Review cycle   | Annual, or immediately upon an RBI reissue (see MANIFEST `source_status`)|
 | Contact        | compliance@SahiCredit.example (reserved `.example` domain — fictional) |
 
 ## 1. Purpose and scope
@@ -85,7 +91,9 @@ market practice]`
 3. **No foreclosure or prepayment charges** on any retail product of the
    Company, in whole or in part, however funded. The Company waives charges
    even where the regulatory framework would permit them.
-   `[internal — deliberately stricter; VERIFY-D3 the exact exemption conditions]`
+   `[internal — deliberately stricter: RBI requires zero charges only on
+   floating-rate term loans to individual borrowers (FPC p5, para 2(iv)(d));
+   the Company extends that to fixed-rate and all retail products]`
 4. No charge may be levied that is not in the filed card-rate sheet.
    `[trace: rbi_fair_practices_code]`
 5. **Named fee schedule:** every fee the Company may charge is on this list;
@@ -114,8 +122,11 @@ market practice]`
    `[trace: rbi_digital_lending_2025]`
 4. **Cooling-off period:** five calendar days from disbursal on loans of seven
    days' tenor or longer, during which the borrower may exit by paying
-   principal and proportionate APR without penalty. `[internal — must never be
-shorter than the RBI-mandated minimum; VERIFY-D3 the exact para]`
+   principal and proportionate APR without penalty. `[internal — stricter than
+   the RBI floor: the Board must set a period of not less than one day (DL
+   Directions §10, p10); for loans shorter than seven days this policy is
+   silent and §1 applies the RBI floor. RBI also permits a reasonable one-time
+   processing fee on exit if disclosed upfront in the KFS.]`
 5. Lending-service partners may join the origination journey but may not
    influence credit decisions; underwriting authority stays with the Company.
    `[trace: rbi_digital_lending_2025]`
@@ -132,9 +143,14 @@ shorter than the RBI-mandated minimum; VERIFY-D3 the exact para]`
 2. A Nodal Grievance Officer is listed on the website and in every sanction
    letter; complaints may be sent to compliance@SahiCredit.example or via the
    app's in-message complaint tool. `[internal]`
-3. If the internal timeline lapses or the customer is dissatisfied, the
-   customer may escalate under the RBI Integrated Ombudsman framework.
-   `[trace: rbi_fair_practices_code; VERIFY-D3 exact routing conditions]`
+3. **Escalation:** if a complaint is not resolved within one month, the
+   customer may appeal to the Officer-in-Charge of the Regional Office of DNBS,
+   RBI. For a digital-lending complaint that is rejected wholly or partly,
+   answered unsatisfactorily, or not answered within 30 days, the customer may
+   also lodge a complaint on the RBI's Complaint Management System portal under
+   the Reserve Bank-Integrated Ombudsman Scheme, or send a physical complaint to
+   the Centralised Receipt and Processing Centre, RBI, Chandigarh.
+   `[trace: rbi_fair_practices_code p6; rbi_digital_lending_2025 §11(iv), pp10–11]`
 4. Every complaint and its TAT is logged monthly to the board.
    `[internal]`
 5. **Acknowledgement within 1 working day:** every complaint gets a tracking
@@ -148,8 +164,9 @@ shorter than the RBI-mandated minimum; VERIFY-D3 the exact para]`
 ## 7. Collections and recovery conduct
 
 1. Borrower contact is permitted only between 08:00 and 19:00 local time,
-   except with the borrower's explicit consent. `[trace: rbi_fair_practices_code;
-VERIFY-D3 exact window]`
+   except with the borrower's explicit consent. `[internal — the Company's own
+   conduct window; the FPC prohibits persistently bothering borrowers at 'odd
+   hours' but fixes no clock time (FPC p5)]`
 2. Recovery staff identify themselves, their employer, and the purpose of
    every contact, and may contact family or employer only with the borrower's
    documented consent. `[trace: rbi_fair_practices_code]`
@@ -158,9 +175,12 @@ VERIFY-D3 exact window]`
 4. **Repossession (SC-VL and SC-CD only):** repossession is a last resort
    attempted only after at least 21 days' written notice; personal belongings
    found in a repossessed vehicle are inventoried and returned; repossession
-   visits follow the same 08:00–19:00 conduct window as collections.
-   `[internal — the 21-day notice is deliberately longer than the regulatory
-minimum; VERIFY-D3 the governing instrument and its minimum]`
+    visits follow the same 08:00–19:00 conduct window as collections.
+   `[trace: rbi_fair_practices_code for the clause; internal for the 21-day
+   period — the FPC requires a legally enforceable repossession clause stating
+   the notice period, waiver circumstances, possession procedure, final
+   repayment chance before sale, return procedure and sale procedure (pp7–8),
+   but fixes no minimum number of days]`
 
 ## 8. Asset classification and early warning
 
@@ -178,23 +198,29 @@ minimum; VERIFY-D3 the governing instrument and its minimum]`
 1. KYC records are retained per the RBI KYC direction's retention rules;
    applicant data is minimised to what underwriting needs.
    `[trace: rbi_kyc_2016]`
-2. Repayment history is reported accurately and disputes are corrected within
-   the timelines that apply to credit institutions. `[VERIFY-D3 which instrument
-governs credit-information reporting before this line is cited]`
+2. Repayment history is reported accurately to credit information companies;
+   for digital loans, reporting follows Chapter V of the Digital Lending
+   Directions irrespective of the loan's nature or tenor. A disputed entry is
+   recorded, investigated, and corrected once verified. `[trace:
+   rbi_digital_lending_2025 §16, p13 for reporting; internal for dispute
+   handling — the corpus states no dispute-correction timeline]`
 
 ## 10. Deliberately-stricter register
 
 | #   | Rule                     | Internal               | Regulatory baseline                                                             | RBI doc                  | Relation      |
 | --- | ------------------------ | ---------------------- | ------------------------------------------------------------------------------- | ------------------------ | ------------- |
-| 1   | Grievance resolution TAT | 7 working days         | Framework-mandated timeline (VERIFY-D3 exact TAT)                               | rbi_fair_practices_code  | stricter      |
-| 2   | LTI cap                  | 40% of verified income | No universal RBI LTI number for unsecured retail (VERIFY-D3 situational limits) | —                        | internal-only |
+| 1   | Grievance resolution TAT | 7 working days         | One month (FPC p6); 30 days for digital complaints (DL §11(iv))                 | rbi_fair_practices_code; rbi_digital_lending_2025 | stricter |
+| 2   | LTI cap                  | 40% of verified income | No LTI or EMI-to-income cap in the four corpus documents                        | —                        | internal-only |
 | 3   | NPA watch-list           | flag at 60 DPD         | NPA at 90 DPD                                                                   | rbi_iracp_2025           | stricter      |
-| 4   | Foreclosure charges      | always zero            | Charges permitted in defined conditions (VERIFY-D3)                             | rbi_fair_practices_code  | stricter      |
-| 5   | Digital cooling-off      | 5 calendar days        | RBI minimum (VERIFY-D3 exact days)                                              | rbi_digital_lending_2025 | stricter      |
-| 6   | Ticket caps              | ₹10L aggregate         | No general cap for retail NBFC lending (VERIFY-D3 any category limits)          | —                        | internal-only |
+| 4   | Foreclosure charges      | always zero            | Zero only for floating-rate individual term loans (FPC p5); fixed-rate not covered | rbi_fair_practices_code  | stricter      |
+| 5   | Digital cooling-off      | 5 calendar days        | Not less than one day, Board-set (DL §10, p10)                                  | rbi_digital_lending_2025 | stricter      |
+| 6   | Ticket caps              | ₹10L aggregate         | No general retail cap in the four corpus documents                              | —                        | internal-only |
 
-**Version note:** this is v1.0 for the RegRAG corpus. The numerical values
-in Sections 2–8 were reviewed and accepted by the policy owner on
-2026-11-10 (recorded in `docs/DECISIONS.md`). The regulation changes;
-before citing any rule in an answer, check `data/MANIFEST.json` `status` and
+**Version note:** v1.1 (2026-11-25) closes every D3 verification flag: each
+rule now cites the checked paragraph or is marked internal, and the escalation
+clause separates the FPC's DNBS route from the digital-lending RB-IOS route.
+v1.0 (2026-11-10) was the initial corpus version; its numerical values in
+Sections 2–8 were reviewed and accepted by the policy owner on 2026-11-10
+(recorded in `docs/DECISIONS.md`). The regulation changes; before citing any
+rule in an answer, check `data/MANIFEST.json` `source_status` and
 `effective_date`. A superseded rule quoted confidently is a real failure mode.
