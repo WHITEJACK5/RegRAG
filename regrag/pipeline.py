@@ -17,7 +17,7 @@ failure must be visible, not converted into a fake refusal.
 from __future__ import annotations
 
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Mapping, Protocol
 
 from regrag.generate.client import (
@@ -60,6 +60,7 @@ class RagResult:
     attempts: int
     repaired: bool
     fallback: bool
+    source_status: Mapping[str, str] = field(default_factory=dict)
 
     @property
     def validation(self) -> ValidationReport:
@@ -87,6 +88,7 @@ def answer_question(
     block_map: Mapping[str, Mapping[str, object]],
     model: str = MODEL_NAME,
     top_n: int = 6,
+    source_status: Mapping[str, str] | None = None,
 ) -> RagResult:
     """Retrieve once, generate, validate, repair once, or refuse."""
     query = question.strip()
@@ -97,7 +99,7 @@ def answer_question(
     retrieval = retriever.search(query, top_n=top_n)
     t1 = time.perf_counter()
 
-    prompt = build_prompt(query, retrieval.chunks, block_map)
+    prompt = build_prompt(query, retrieval.chunks, block_map, source_status)
     page_index = build_page_index(block_map.values())
     t2 = time.perf_counter()
 
@@ -117,6 +119,7 @@ def answer_question(
     attempts = 1
     repaired = False
     fallback = False
+    repair_prompt: Prompt | None = None
     repair_prompt: Prompt | None = None
     generation_seconds = t3 - t2
     validation_seconds = t4 - t3
@@ -154,7 +157,7 @@ def answer_question(
             )
             fallback = True
 
-    rendered = render_answer(answer)
+    rendered = render_answer(answer, source_status)
     t9 = time.perf_counter()
 
     return RagResult(
@@ -179,4 +182,5 @@ def answer_question(
         attempts=attempts,
         repaired=repaired,
         fallback=fallback,
+        source_status=dict(source_status or {}),
     )

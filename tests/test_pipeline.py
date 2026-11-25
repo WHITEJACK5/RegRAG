@@ -409,3 +409,9 @@ def test_page_check_uses_the_parsed_page_index():
         result.validations[0].violations[0].code == "quote_not_on_page"
     )
     assert len(client.models.calls) == 2
+
+def test_pipeline_surfaces_withdrawn_status_in_prompt_and_render():
+    result, _ = run(source_status={"doc": "withdrawn"})
+    assert 'source_status="withdrawn"' in result.prompt.user
+    assert "(source withdrawn)" in result.rendered
+    assert result.source_status == {"doc": "withdrawn"}

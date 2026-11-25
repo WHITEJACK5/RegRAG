@@ -2,7 +2,7 @@
  "model": "gemini-3.6-flash",
  "q_id": "G001",
  "question": "Where must a regulated entity disburse a digital loan?",
- "load_seconds": 6.625,
+ "load_seconds": 10.041,
  "gold_chunks": [
   "rbi_digital_lending_2025_c0007"
  ],
@@ -140,20 +140,31 @@
    }
   ],
   "timings": {
-   "dense_seconds": 0.3535,
-   "bm25_seconds": 0.0012,
+   "dense_seconds": 1.8634,
+   "bm25_seconds": 0.0019,
    "fusion_seconds": 0.0001,
-   "retrieval_seconds": 0.3548
+   "retrieval_seconds": 1.8654
   }
  },
  "prompt_chars": {
   "system": 1168,
   "user": 12013
  },
+ "repair_prompt_chars": null,
+ "validation": [
+  {
+   "ok": true,
+   "checked": 1,
+   "violations": []
+  }
+ ],
+ "attempts": 1,
+ "repaired": false,
+ "fallback": false,
  "answer": {
   "claims": [
    {
-    "text": "Disbursal must flow directly between the borrower's bank account and the Company, and neither lending service partners nor recovery agents are permitted to hold borrower funds.",
+    "text": "For digitally sourced loans, disbursal must flow directly between the borrower's bank account and the Company, and neither lending service partners nor recovery agents are permitted to hold borrower funds.",
     "citations": [
      {
       "doc_id": "synthetic_policy_v1",
@@ -166,18 +177,20 @@
   "refuse": false,
   "reason": ""
  },
- "rendered": "1. Disbursal must flow directly between the borrower's bank account and the Company, and neither lending service partners nor recovery agents are permitted to hold borrower funds.\n   - [synthetic_policy_v1 unpaginated] \"Disbursal and repayment flow directly between the borrower's bank account and the Company; neither lending service partners nor recovery agents may hold borrower funds.\"",
+ "rendered": "1. For digitally sourced loans, disbursal must flow directly between the borrower's bank account and the Company, and neither lending service partners nor recovery agents are permitted to hold borrower funds.\n   - [synthetic_policy_v1 unpaginated] \"Disbursal and repayment flow directly between the borrower's bank account and the Company; neither lending service partners nor recovery agents may hold borrower funds.\"",
  "usage": {
   "prompt_token_count": 3252,
-  "candidates_token_count": 98,
-  "thoughts_token_count": 700,
-  "total_token_count": 4050
+  "candidates_token_count": 102,
+  "thoughts_token_count": 1054,
+  "total_token_count": 4408
  },
  "timings": {
-  "retrieval_seconds": 0.3548,
-  "prompt_seconds": 0.0003,
-  "generation_seconds": 3.8968,
+  "retrieval_seconds": 1.8655,
+  "prompt_seconds": 0.0045,
+  "generation_seconds": 5.7745,
+  "validation_seconds": 0.0006,
+  "repair_prompt_seconds": 0.0,
   "render_seconds": 0.0,
-  "total_seconds": 4.2519
+  "total_seconds": 7.6452
  }
 }

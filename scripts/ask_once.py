@@ -18,6 +18,7 @@ from dotenv import load_dotenv
 
 from regrag.generate.client import MODEL_NAME, generate_answer, make_client
 from regrag.generate.prompt import build_prompt
+from regrag.ingest.blocks import load_source_status
 from regrag.index.corpus import load_chunks
 
 GOLDEN = ROOT / "data" / "golden" / "golden_set_v1.jsonl"
@@ -38,7 +39,10 @@ def main() -> int:
     by_id = {chunk["chunk_id"]: chunk for chunk in load_chunks()}
     chunks = [by_id[chunk_id] for chunk_id in row["gold_chunks"]]
 
-    prompt = build_prompt(row["question"], chunks)
+    source_status = load_source_status()
+    prompt = build_prompt(
+        row["question"], chunks, source_status=source_status
+    )
     client = make_client()
 
     t0 = time.perf_counter()
@@ -51,6 +55,7 @@ def main() -> int:
         "question": row["question"],
         "gold_answer": row["gold_answer"],
         "gold_chunks": row["gold_chunks"],
+        "source_status": source_status,
         "pages": {chunk["chunk_id"]: chunk["pages"] for chunk in chunks},
         "latency_seconds": round(latency, 3),
         "answer": answer.model_dump(),

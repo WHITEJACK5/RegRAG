@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT))
 from dotenv import load_dotenv
 
 from regrag.generate.client import MODEL_NAME, make_client
-from regrag.ingest.blocks import load_blocks
+from regrag.ingest.blocks import load_blocks, load_source_status
 from regrag.pipeline import answer_question
 from regrag.retrieve.retriever import HybridRetriever
 
@@ -43,6 +43,7 @@ def main() -> int:
 
     retriever = HybridRetriever.load()
     blocks = load_blocks()
+    source_status = load_source_status()
     client = make_client()
 
     result = answer_question(
@@ -50,6 +51,7 @@ def main() -> int:
         retriever=retriever,
         client=client,
         block_map=blocks,
+        source_status=source_status,
     )
 
     payload = {
@@ -58,6 +60,7 @@ def main() -> int:
         "question": question,
         "load_seconds": round(retriever.load_seconds, 3),
         "gold_chunks": row["gold_chunks"],
+        "source_status": source_status,
         "gold_retrieved": any(
             chunk["chunk_id"] in row["gold_chunks"]
             for chunk in result.retrieval.chunks
