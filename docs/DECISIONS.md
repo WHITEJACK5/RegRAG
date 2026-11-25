@@ -398,13 +398,16 @@ hybrid top-6 did **not** contain G001's gold chunk
 `rbi_digital_lending_2025_c0007`; the answer described SahiCredit's disbursal
 rule, not the RBI rule with its statutory and co-lending exceptions. The
 artifact records `gold_retrieved: false`. This is a retrieval-quality finding,
-not a wiring failure: D13 proves the path, D18 measures the evidence. The first
-run's retrieval took 1.9 s and the second 0.35 s, consistent with first-call
+not a wiring failure: D13 proves the path, D18 measures the evidence. The
+25 Nov re-score located the mechanism: `c0007` is dense rank 7 and BM25 rank
+16, inside both 30-candidate pools but outside the top 6 (see the D14 entry
+below).The firstrun's retrieval took 1.9 s and the second 0.35 s, consistent with first-call
 warm-up; n = 2 is not a latency distribution. `PROJECT_RULES.md` now states the
 actual cost control: the free tier has no billing account, so there is no
 billable spend and no code-level cap to pretend otherwise. The leaked
-`File content — replace all of docs\ABLATION.md` line was removed in the same
-docs commit; a green suite does not review prose.
+`File content — replace all of docs\ABLATION.md` line was found still present
+on 25 Nov and removed in the freeze-block docs commit; a green suite does not
+review prose.
 
 ## D14 — Page text is rebuilt from blocks, not from chunk text (2026-11-24)
 
@@ -474,3 +477,92 @@ does not show that the current model will produce a valid answer, and it
 exercises neither repair nor fallback. Five live attempts returned 503; the
 artifact remains the D13 run, and the fresh trace is the first task of the
 next session, before D15 labels anything.
+
+## D14 — Corpus stance B: a dated snapshot with first-class source status (2026-11-25)
+
+Three of the four RBI sources now carry a "Withdrawn" stamp on every page
+(DL 24/24, KYC 107/107, IRACP 77/77), with PDF ModDate `2025-12-13`; the FPC
+has no stamp and a 2015 ModDate. Stance B keeps those editions instead of
+silently swapping in replacements: the golden set was written against this
+text, and replacing it would change the evidence under fixed questions while
+leaving no record of the delta. Status is machine-derived at download time --
+`detect_stamp()` returns `withdrawn`, `no_withdrawal_stamp`, or
+`partial_withdrawal_stamp` -- and `MANIFEST.json` v2 stores it with page
+counts and ModDate. `publisher_note` preserves the D1 claim about currency;
+`source_status` records what the file itself says. Replacement editions are
+not in the corpus, so the post-withdrawal delta is unknown. The system must
+not present a withdrawn edition as current law; D16 owns refusal when an
+answer would depend on that unknown delta.
+
+## D14 — The stamp is evidence, not text: 411 blocks, 230 chunks (2026-11-25)
+
+Leaving the stamp in block text would put "WITHDRAWN" inside quotable
+evidence and repeat one token 24-107 times per document in BM25 and the
+embeddings. Parser v2 detects the stamp by colour and emits `without_stamp`
+text while the stamp's existence is recorded separately; it also matches
+chapter headings case-insensitively and refuses `Deleted` as a section label.
+Re-parse produced 411 blocks (was 405), and KYC pages 32-45 now sit under
+Chapter VI. Re-chunk produced 230 chunks (DL 26, FPC 10, IRACP 82, KYC 103,
+synthetic 9), zero sub-100-token chunks; KYC `c0095` at 514 tokens is the one
+accepted ceiling breach because the 100-token floor outranks the 500-token
+ceiling for a section that would otherwise stand alone. The dense index was
+rebuilt to 230x1024 (34:33 CPU, 0.11 chunks/s). Ids and scores from the old
+236-row build are not comparable and were not reused.
+
+## D14 — Golden remap is content-based, not id-based (2026-11-25)
+
+Chunk ids are positional, so a re-chunk can keep an id while moving its text;
+re-validating by id alone would confirm nothing. Every row was checked against
+`key_facts` plus `gold_page`/`gold_section` in the new chunk text, and no row
+needed remapping. Two rows had prose corrections (G028, G031): G031 now states
+that the five-day cooling-off applies to loans of seven days' tenor or longer,
+with shorter loans falling back to the RBI one-day floor via section 1. G007
+intentionally names three chunks because DL section 10 footnote 8 cites the
+foreclosure circulars; collapsing them would hide a real multi-passage answer.
+`tests/test_golden_set.py` enforces the structural rules (40 rows, nulls for
+unanswerables, id/page consistency).
+
+## D14 — Policy v1.1: every flag resolved or declared internal (2026-11-25)
+
+The synthetic policy must never be mistaken for an RBI rule. v1.1 resolves
+all 9 distinct flagged claims across 11 sites plus the legend. Where RBI text
+exists, the policy cites it: the cooling-off floor is one day and Board-set
+but cannot go below DL section 10 p10; foreclosure charges are zero only for
+floating-rate individual term loans (FPC p5); repossession has no RBI minimum
+notice period (FPC pp7-8). Where no RBI source exists, the claim is marked
+`[internal]` -- the contact window and 21-day notice, and CIC dispute timing
+(the reporting duty itself is traced to DL sections 16-17). Claims true only
+of this corpus are written as corpus-scoped negatives naming the four
+documents. Zero `VERIFY-D3` flags remain, and `tests/test_synthetic_policy.py`
+asserts both the register and the absence of the flag. If the model cites the
+policy, the status label says `internal_synthetic`; it is never laundered into
+an RBI citation.
+
+## D14 — Withdrawal status travels with the evidence (2026-11-25)
+
+Status must reach the generator, not just the manifest. `build_prompt`
+attaches `source_status` to each excerpt, adds a compact status block for the
+documents actually retrieved, and a system rule saying withdrawn describes
+the edition, not current law. `render_answer` appends "(source withdrawn)" or
+"(source partially withdrawn)" to every citation from such a document;
+`internal_synthetic` never gets a withdrawal label. `load_source_status()`
+merges MANIFEST statuses with the synthetic label, and `ask_live`/`ask_once`
+record the whole map in their traces. Every parameter is optional, so offline
+fixtures and older artifacts keep working unchanged.
+
+## D14 — Re-score: hybrid wins ordering; G001 misses by one rank (2026-11-25)
+
+After the re-chunk, on 32 answerable rows: dense Recall@6 0.901, MRR 0.691;
+BM25 0.953 / 0.819; hybrid 0.943 / 0.849, nDCG 0.853. Hybrid is best on MRR
+and nDCG; BM25 leads recall by one chunk. Slices: BM25 wins lookup MRR
+(0.857 vs 0.810), hybrid wins multihop (0.900 vs 0.753), numeric recall is
+1.000 everywhere. G001's gold `c0007` is dense rank 7 and BM25 rank 16 --
+inside both 30-candidate pools, outside the top 6; its RRF score would be
+0.02809 against a sixth-place 0.02845. G001 is therefore a ranking failure at
+k=6, not a recall failure: the cut reranker had a real case to recover, and
+BM25's miss is morphological (query "disburse" vs corpus
+"disbursed"/"disbursal"/"disbursement"; the tokenizer does not stem). Both
+facts are recorded for D18 rather than fixed during the freeze: changing the
+tokenizer or reinstating the reranker would invalidate the ablation under a
+fixed golden set. The live D14 trace is still pending -- two 503 UNAVAILABLE
+responses on 25 Nov, both propagated by design.

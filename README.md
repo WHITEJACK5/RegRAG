@@ -11,7 +11,9 @@ same evidence; a second failure returns a refusal. The validator is
 unit-tested and accepted the saved D13 answer offline; the fresh D14 live call
 is pending provider recovery (Gemini 503).
 
-**Status:** mid-build (D14 of 20 · 9 Nov – 6 Dec 2026). Corpus parsed (405 blocks) and chunked (236 chunks); dense BGE-M3 index built; BM25 + RRF fusion built; `evalkit` (Recall@6, MRR, nDCG@6, bootstrap CI, paired bootstrap) tested; 40-question golden set; reranker measured and removed (p95 68.3 s); generation contract live on Gemini 3.6 Flash (Pydantic-validated JSON with quote-based citations). D14 adds the citation validator: every citation is checked against the supplied excerpt and the parsed page, a failure triggers one repair with the same evidence, and a second failure returns a code-built refusal. 199 tests pass. The saved D13 answer passes the validator offline; five fresh live attempts returned Gemini 503, so the D14 live trace is the first task of the next session. G001's gold chunk was not in the D13 top 6, so retrieval quality remains D18's question. Full README with results, evaluation and ablation tables lands at the end of the build window.
+**Status:** mid-build (D14 of 20 · 9 Nov – 6 Dec 2026). Corpus parsed (411 blocks) and chunked (230 chunks); dense BGE-M3 index
+rebuilt at 230x1024;
+Edit 2 — golden set note BM25 + RRF fusion built; `evalkit` (Recall@6, MRR, nDCG@6, bootstrap CI, paired bootstrap) tested; 40-question golden set (audited after the re-chunk); reranker measured and removed (p95 68.3 s); generation contract live on Gemini 3.6 Flash (Pydantic-validated JSON with quote-based citations). D14 adds the citation validator: every citation is checked against the supplied excerpt and the parsed page, a failure triggers one repair with the same evidence, and a second failure returns a code-built refusal.210 tests pass. The saved D13 answer passes the validator offline; seven fresh live attempts across 24–25 Nov returned Gemini 503, so the D14 live trace is the first task of the next session. Three of the four RBI documents are withdrawn editions: status is machine-detected from the PDF, stored in `MANIFEST.json` v2, and printed on every affected citation as `(source withdrawn)`; the synthetic policy is labelled `internal_synthetic`. Policy v1.1 resolves every `VERIFY-D3` flag. After the re-chunk, hybrid leads MRR (0.849) and nDCG (0.853), BM25 leads Recall@6 (0.953), and G001's gold chunk sits at dense rank 7 / BM25 rank 16 — a ranking miss at k=6, recorded for D18. Full README with results, evaluation and ablation tables lands at the end of the build window.
 
 - Educational project. Not legal or financial advice.
 - Public RBI documents; PDFs are never committed to git (see `data/MANIFEST.json`
@@ -36,6 +38,11 @@ is pending provider recovery (Gemini 503).
 - Page-spanning tables are sliced per page by the parser; each slice is
   under the 150-token small-table threshold, so logical tables ride along
   in prose chunks and slices can split across chunk boundaries (KYC).
+- Three of the four RBI sources are withdrawn editions (PDF stamp dated
+  2025-12-13); replacement editions are not in the corpus, so the
+  post-withdrawal delta is unknown. Status is shown, never hidden.
+- BM25 does not stem: 'disburse' does not match 'disbursed'/'disbursal'.
+  This is one cause of G001's rank-16 lexical miss.
 
 ## Golden set
 
@@ -47,5 +54,5 @@ search. The spec's five blind questions were unavailable; the set is
 builder-written and the deviation is recorded in docs/DECISIONS.md.
 Guarded by tests/test_golden_set.py.
 Track coverage: python scripts/golden_inventory.py
-Retrieval ablation: docs/ABLATION.md
+Retrieval re-score after the re-chunk: `data/eval/retrieval_v1.json`
 Reranker decision: measured at 68.3 s p95, removed from serving (docs/DECISIONS.md).
