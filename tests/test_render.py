@@ -102,3 +102,18 @@ def test_rendering_does_not_mutate_the_answer():
     before = answer.model_dump()
     render_answer(answer)
     assert answer.model_dump() == before
+
+
+def test_withdrawn_source_is_labelled_on_every_citation():
+    status = {"rbi_digital_lending_2025": "withdrawn"}
+    rendered = render_answer(_answer(), status)
+    assert rendered.count("(source withdrawn)") == 2
+    assert "[synthetic_policy_v1 unpaginated]" in rendered
+    assert "[synthetic_policy_v1 unpaginated] (source withdrawn)" not in rendered
+
+
+def test_citation_label_without_a_status_map_is_unchanged():
+    citation = Citation(
+        doc_id="rbi_digital_lending_2025", page=10, quote="x"
+    )
+    assert citation_label(citation) == "[rbi_digital_lending_2025 p.10]"

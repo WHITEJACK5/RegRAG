@@ -152,3 +152,23 @@ def test_without_blocks_the_body_is_unchanged():
 def test_system_forbids_quoting_markers():
     prompt = build_prompt("Q", CHUNKS)
     assert "must never appear inside a quote" in prompt.system
+
+def test_status_map_is_attached_to_excerpts_and_summarised():
+    prompt = build_prompt(
+        "Q", CHUNKS, source_status={"rbi_iracp_2025": "withdrawn"}
+    )
+    assert 'source_status="withdrawn"' in prompt.user
+    assert "Source status (corpus metadata):" in prompt.user
+    assert "- rbi_iracp_2025: withdrawn" in prompt.user
+
+
+def test_no_status_block_without_a_map():
+    prompt = build_prompt("Q", CHUNKS)
+    assert "Source status" not in prompt.user
+    assert "source_status=" not in prompt.user
+
+
+def test_system_warns_that_withdrawn_is_not_current_law():
+    prompt = build_prompt("Q", CHUNKS)
+    assert "withdrawn" in prompt.system
+    assert "not of current law" in prompt.system
