@@ -7,7 +7,7 @@ Why the pieces are shaped this way:
 - FAISS returns integer row numbers, not chunk ids. The row -> chunk_id
   mapping is persisted beside the index (dense_ids.json); losing it would
   lose the corpus.
-- IndexFlat (exact search) on purpose: 236 vectors is tiny. Approximate
+- IndexFlat (exact search) on purpose: a few hundred vectors is tiny. Approximate
   indexes trade recall for speed we do not need - and a silent recall loss
   would poison every ablation number we produce in D10.
 - The model is injectable (build_index(model=...)) so tests can run the
