@@ -19,6 +19,7 @@ from regrag.ingest.chunk import blocks_from_markdown
 
 ROOT = Path(__file__).resolve().parents[2]
 PARSED_DIR = ROOT / "data" / "parsed"
+MANIFEST_PATH = ROOT / "data" / "MANIFEST.json"
 SYNTHETIC_PATH = ROOT / "data" / "synthetic_policy_v1.md"
 SYNTHETIC_DOC_ID = "synthetic_policy_v1"
 
@@ -45,3 +46,10 @@ def load_blocks() -> dict[str, dict]:
             raise ValueError(f"duplicate block_id {block['block_id']!r}")
         blocks[block["block_id"]] = block
     return blocks
+@lru_cache(maxsize=1)
+def load_source_status() -> dict[str, str]:
+    """doc_id -> source_status, plus the synthetic policy's own label."""
+    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    status = {doc["doc_id"]: doc["source_status"] for doc in manifest["docs"]}
+    status[SYNTHETIC_DOC_ID] = "internal_synthetic"
+    return status

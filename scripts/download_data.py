@@ -24,7 +24,9 @@ import requests
 
 # Corpus list (spec s7, s17 - verify before you rely on it).
 # Checked against rbi.org.in on 2026-11-09. If RBI reissues or supersedes a
-# document: update url/effective_date/status here. A superseded rule quoted
+# document: update url/effective_date here. `status` below is the claim made at
+# download and is recorded as `publisher_note`; the recorded `source_status` is
+# read from the PDF's own stamp by detect_stamp(). A superseded rule quoted
 # confidently is a real-world failure mode.
 
 DOCS = [
@@ -106,6 +108,9 @@ def download(doc: dict) -> None:
 
 
 def main() -> int:
+    sys.path.insert(0, str(ROOT))
+    from regrag.ingest.source_status import detect_stamp
+
     DATA.mkdir(exist_ok=True)
     old_hashes = {d["doc_id"]: (sha256_of(DATA / f"{d['doc_id']}.pdf")
                                 if (DATA / f"{d['doc_id']}.pdf").exists() else None)
@@ -121,25 +126,30 @@ def main() -> int:
             print(f"[present]     {doc['doc_id']}")
 
         new_hash = sha256_of(out)
+        stamp = detect_stamp(out)
         records.append({
             "doc_id": doc["doc_id"],
             "title": doc["title"],
             "url": doc["url"],
             "effective_date": doc["effective_date"],
-            "status": doc["status"],
+            "publisher_note": doc["status"],
             "file": out.name,
             "sha256": new_hash,
             "size_bytes": out.stat().st_size,
             "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "download_state": "unchanged" if old_hashes[doc["doc_id"]] == new_hash
                               else "new/updated",
+            "source_status": stamp["status"],
+            "source_evidence": stamp,
         })
 
     manifest = {
         "project": "RegRAG",
         "note": ("Educational project - not legal or financial advice. Documents are "
-                 "public RBI publications. PDFs are never committed to git."),
-        "manifest_version": 1,
+                 "public RBI publications. PDFs are never committed to git. "
+                 "source_status/source_evidence are read from each PDF's own stamp; "
+                 "publisher_note is the claim recorded at download, not a verified status."),
+        "manifest_version": 2,
         "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "docs": records,
     }
@@ -148,7 +158,10 @@ def main() -> int:
     print(f"\nMANIFEST written -> {MANIFEST}")
     for r in records:
         print(f"  OK  {r['doc_id']:<28} {r['size_bytes']:>10,} bytes  "
-              f"{r['sha256'][:16]}...  {r['download_state']}")
+              f"{r['sha256'][:16]}...  {r['download_state']}  "
+              f"status={r['source_status']} "
+              f"({r['source_evidence']['pages_stamped']}/"
+              f"{r['source_evidence']['pages_total']} stamped)")
     return 0
 
 

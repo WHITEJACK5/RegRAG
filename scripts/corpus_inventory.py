@@ -38,7 +38,10 @@ def main() -> int:
         print(f"       file            {d['file']}  ({d['size_bytes']:,} bytes)")
         print(f"       sha256          {d['sha256'][:16]}...")
         print(f"       effective_date  {d['effective_date']}")
-        print(f"       status          {d['status']}")
+        print(f"       source_status   {d['source_status']} "
+              f"({d['source_evidence']['pages_stamped']}/"
+              f"{d['source_evidence']['pages_total']} stamped)")
+        print(f"       publisher_note  {d['publisher_note']}")
         print()
 
     if POLICY.exists():
