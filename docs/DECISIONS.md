@@ -566,3 +566,32 @@ facts are recorded for D18 rather than fixed during the freeze: changing the
 tokenizer or reinstating the reranker would invalidate the ablation under a
 fixed golden set. The live D14 trace is still pending -- two 503 UNAVAILABLE
 responses on 25 Nov, both propagated by design.
+
+## D14 — Live traces: the withdrawn label works; G001 still misses (2026-11-26)
+
+After eleven 503 responses across 24-26 Nov, the cooling-off trace succeeded on
+gemini-3.6-flash with no code change. Retrieval returned DL c0008 at page 10;
+the answer made two claims, cited the synthetic policy and DL page 10, and
+rendered "(source withdrawn)" only on the DL citation. The model also wrote
+"the withdrawn 2025 RBI Digital Lending Directions" in the claim text, so the
+status block changed the prose, not just the label. Validation passed 2/2 on
+the first attempt; generation took 62.0 s with 2016 thinking tokens. The
+canonical G001 run wrote q_id G001 with gold_retrieved false and answered from
+the synthetic policy again, matching c0007's dense rank 7; generation took
+7.1 s with 1303 thinking tokens. The pair is 9x apart on latency at n = 2, so
+D18 must report percentiles, not a single sample. Artifacts:
+`data/eval/rag_smoke_v1.json` (G001) and
+`data/eval/rag_smoke_withdrawn_v1.json` (cooling-off). The ad-hoc artifact
+predates the provenance fix: q_id is null but gold_chunks still lists G001's
+c0007, which is why ask_live now blanks gold fields for non-golden questions
+and records result.model instead of the module constant.
+
+## D14 — Provider availability is a serving constraint (2026-11-26)
+
+gemini-3.6-flash, 3.7-flash, and 3.8-flash all returned 503 on 25-26 Nov;
+gemini-2.5-flash returned 404, "no longer available to new users". The key has
+no older model to degrade to, so a retry policy that handles only 429 is
+insufficient. D19 must treat model saturation as a first-class failure and
+surface it; the pipeline already does the right thing by propagating
+ServerError instead of fabricating a refusal. The trace succeeded with no code
+change once capacity returned, which confirms the failures were provider-side.

@@ -17,7 +17,7 @@ with sessions; the window end (Sun 6 Dec) does not.
 | D11 · Sat 21 Nov | cross-encoder reranker; measure CPU latency; keep-or-remove decision | ✅ DONE (78 tests; p95 68.3 s; removed) |
 | D12 · Sun 22 Nov | generation JSON contract · instruction hierarchy · live one-question smoke | ✅ DONE (115 tests; G001 18.16 s, n=1) |
 | D13 · Mon 23 Nov | wire retrieval → prompt → generation; render citations and refusals | ✅ DONE (151 tests; live smoke 4.25 s, n=2; G001 gold chunk not retrieved) |
-| D14 · Tue 24 – Wed 25 Nov | citation validator; one retry; fallback to refusal; corpus status v2, re-parse/re-chunk, policy v1.1, re-score | ✅ CODE DONE · live trace pending (210 tests; 411 blocks / 230 chunks; saved D13 answer passes offline; Gemini 503) |
+| D14 · Tue 24 – Thu 26 Nov | citation validator; one retry; fallback to refusal; corpus status v2, re-parse/re-chunk, policy v1.1, re-score; live traces | ✅ DONE (210 tests; 411 blocks / 230 chunks; cooling-off 62.0 s with withdrawn label; G001 7.1 s, gold still rank 7) |
 | D15 · Fri 27 Nov | judge rubric; hand-label 20 answers; judge agreement reported | ☐ |
 | D16 · Mon 30 Nov | refusal threshold tuned on the unanswerable set | ☐ |
 | D17 · Tue 1 Dec | PII redaction; 10-attack injection suite | ☐ |
@@ -25,10 +25,10 @@ with sessions; the window end (Sun 6 Dec) does not.
 | D19 · Thu 3 Dec | deploy; streaming UI; disclaimer; request caps + per-IP rate limit | ☐ |
 | D20 · Fri 4 – Sun 6 Dec | README (full skeleton), architecture diagram, blog post, demo video; freeze Sat | ☐ |
 
-**Debt cleared (Wed 25 Nov):** all 12 `VERIFY-D3` flags are resolved or marked
+**D14 closed (Thu 26 Nov):** all 12 `VERIFY-D3` flags are resolved or marked
 `[internal]` in policy v1.1; the synthetic chunks were rebuilt; KYC
 `c0029`–`c0042` now sit under Chapter VI; regression tests were added; the
-corpus, dense index, and retrieval scores were regenerated. Remaining before
-D15: the D14 live trace, once Gemini capacity returns. This was prerequisite
-work, not a new day.
+corpus, dense index, and retrieval scores were regenerated. The live trace
+landed after the provider outage and wrote both artifacts. This was
+prerequisite work, not a new day.
 
