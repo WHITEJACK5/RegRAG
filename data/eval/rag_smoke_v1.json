@@ -2,10 +2,17 @@
  "model": "gemini-3.6-flash",
  "q_id": "G001",
  "question": "Where must a regulated entity disburse a digital loan?",
- "load_seconds": 10.041,
+ "load_seconds": 6.875,
  "gold_chunks": [
   "rbi_digital_lending_2025_c0007"
  ],
+ "source_status": {
+  "rbi_digital_lending_2025": "withdrawn",
+  "rbi_kyc_2016": "withdrawn",
+  "rbi_iracp_2025": "withdrawn",
+  "rbi_fair_practices_code": "no_withdrawal_stamp",
+  "synthetic_policy_v1": "internal_synthetic"
+ },
  "gold_retrieved": false,
  "retrieval": {
   "chunks": [
@@ -31,6 +38,7 @@
     "chunk_id": "rbi_digital_lending_2025_c0000",
     "doc_id": "rbi_digital_lending_2025",
     "pages": [
+     1,
      3
     ],
     "section": "1. Preamble"
@@ -44,12 +52,13 @@
     "section": "5. Digital personal loans (SC-PL digital channel)"
    },
    {
-    "chunk_id": "rbi_kyc_2016_c0004",
-    "doc_id": "rbi_kyc_2016",
+    "chunk_id": "rbi_digital_lending_2025_c0002",
+    "doc_id": "rbi_digital_lending_2025",
     "pages": [
-     7
+     4,
+     5
     ],
-    "section": "3. Definitions"
+    "section": "4. Definitions"
    },
    {
     "chunk_id": "rbi_digital_lending_2025_c0003",
@@ -64,11 +73,11 @@
   "fused": [
    {
     "chunk_id": "rbi_digital_lending_2025_c0001",
-    "score": 0.03200204813108039
+    "score": 0.03225806451612903
    },
    {
     "chunk_id": "rbi_digital_lending_2025_c0004",
-    "score": 0.031544957774465976
+    "score": 0.03177805800756621
    },
    {
     "chunk_id": "rbi_digital_lending_2025_c0000",
@@ -76,79 +85,79 @@
    },
    {
     "chunk_id": "synthetic_policy_v1_c0004",
-    "score": 0.031009615384615385
+    "score": 0.030536130536130537
    },
    {
-    "chunk_id": "rbi_kyc_2016_c0004",
-    "score": 0.028850145288501453
+    "chunk_id": "rbi_digital_lending_2025_c0002",
+    "score": 0.028693528693528692
    },
    {
     "chunk_id": "rbi_digital_lending_2025_c0003",
-    "score": 0.02878726010616578
+    "score": 0.02844551282051282
    }
   ],
   "dense_top": [
    {
     "chunk_id": "rbi_digital_lending_2025_c0000",
-    "score": 0.6392606496810913
-   },
-   {
-    "chunk_id": "rbi_digital_lending_2025_c0003",
-    "score": 0.6252750158309937
+    "score": 0.6192510724067688
    },
    {
     "chunk_id": "rbi_digital_lending_2025_c0001",
-    "score": 0.6184767484664917
-   },
-   {
-    "chunk_id": "synthetic_policy_v1_c0004",
-    "score": 0.6110725998878479
+    "score": 0.6183114051818848
    },
    {
     "chunk_id": "rbi_digital_lending_2025_c0013",
-    "score": 0.6103966236114502
+    "score": 0.618287205696106
+   },
+   {
+    "chunk_id": "rbi_digital_lending_2025_c0003",
+    "score": 0.6182194948196411
    },
    {
     "chunk_id": "rbi_digital_lending_2025_c0004",
-    "score": 0.6003134250640869
+    "score": 0.6040966510772705
+   },
+   {
+    "chunk_id": "synthetic_policy_v1_c0004",
+    "score": 0.6024852991104126
    }
   ],
   "bm25_top": [
    {
     "chunk_id": "rbi_digital_lending_2025_c0004",
-    "score": 14.186892309274693
+    "score": 13.88220469142712
    },
    {
     "chunk_id": "rbi_digital_lending_2025_c0001",
-    "score": 13.833805726696308
-   },
-   {
-    "chunk_id": "rbi_fair_practices_code_c0006",
-    "score": 12.279460251112544
+    "score": 12.72990168722966
    },
    {
     "chunk_id": "rbi_digital_lending_2025_c0002",
-    "score": 12.27729520989045
+    "score": 12.09758850473365
+   },
+   {
+    "chunk_id": "rbi_fair_practices_code_c0006",
+    "score": 12.094802915096771
    },
    {
     "chunk_id": "synthetic_policy_v1_c0004",
-    "score": 11.320469023308398
+    "score": 11.388482648346944
    },
    {
     "chunk_id": "rbi_kyc_2016_c0004",
-    "score": 11.04297826619518
+    "score": 10.746548792188555
    }
   ],
   "timings": {
-   "dense_seconds": 1.8634,
-   "bm25_seconds": 0.0019,
-   "fusion_seconds": 0.0001,
-   "retrieval_seconds": 1.8654
+   "dense_seconds": 0.8372,
+   "bm25_seconds": 0.0018,
+   "fusion_seconds": 0.0002,
+   "retrieval_seconds": 0.8392
   }
  },
  "prompt_chars": {
-  "system": 1168,
-  "user": 12013
+  "system": 1645,
+  "user": 12203
  },
  "repair_prompt_chars": null,
  "validation": [
@@ -164,7 +173,7 @@
  "answer": {
   "claims": [
    {
-    "text": "For digitally sourced loans, disbursal must flow directly between the borrower's bank account and the Company, and neither lending service partners nor recovery agents are permitted to hold borrower funds.",
+    "text": "Under the company's internal policy for digitally sourced SC-PL lending, disbursal must flow directly between the borrower's bank account and the Company, ensuring that neither lending service partners nor recovery agents hold borrower funds.",
     "citations": [
      {
       "doc_id": "synthetic_policy_v1",
@@ -177,20 +186,20 @@
   "refuse": false,
   "reason": ""
  },
- "rendered": "1. For digitally sourced loans, disbursal must flow directly between the borrower's bank account and the Company, and neither lending service partners nor recovery agents are permitted to hold borrower funds.\n   - [synthetic_policy_v1 unpaginated] \"Disbursal and repayment flow directly between the borrower's bank account and the Company; neither lending service partners nor recovery agents may hold borrower funds.\"",
+ "rendered": "1. Under the company's internal policy for digitally sourced SC-PL lending, disbursal must flow directly between the borrower's bank account and the Company, ensuring that neither lending service partners nor recovery agents hold borrower funds.\n   - [synthetic_policy_v1 unpaginated] \"Disbursal and repayment flow directly between the borrower's bank account and the Company; neither lending service partners nor recovery agents may hold borrower funds.\"",
  "usage": {
-  "prompt_token_count": 3252,
-  "candidates_token_count": 102,
-  "thoughts_token_count": 1054,
-  "total_token_count": 4408
+  "prompt_token_count": 3342,
+  "candidates_token_count": 110,
+  "thoughts_token_count": 1303,
+  "total_token_count": 4755
  },
  "timings": {
-  "retrieval_seconds": 1.8655,
-  "prompt_seconds": 0.0045,
-  "generation_seconds": 5.7745,
-  "validation_seconds": 0.0006,
+  "retrieval_seconds": 0.8392,
+  "prompt_seconds": 0.0038,
+  "generation_seconds": 7.1459,
+  "validation_seconds": 0.0007,
   "repair_prompt_seconds": 0.0,
   "render_seconds": 0.0,
-  "total_seconds": 7.6452
+  "total_seconds": 7.9897
  }
 }

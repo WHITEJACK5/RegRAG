@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT))
 
 from dotenv import load_dotenv
 
-from regrag.generate.client import MODEL_NAME, make_client
+from regrag.generate.client import make_client
 from regrag.ingest.blocks import load_blocks, load_source_status
 from regrag.pipeline import answer_question
 from regrag.retrieve.retriever import HybridRetriever
@@ -40,6 +40,7 @@ def main() -> int:
     ]
     row = next(r for r in rows if r["type"] != "unanswerable")
     question = " ".join(sys.argv[1:]).strip() or row["question"]
+    is_golden = question == row["question"]
 
     retriever = HybridRetriever.load()
     blocks = load_blocks()
@@ -55,15 +56,19 @@ def main() -> int:
     )
 
     payload = {
-        "model": MODEL_NAME,
-        "q_id": row["q_id"] if question == row["question"] else None,
+        "model": result.model,
+        "q_id": row["q_id"] if is_golden else None,
         "question": question,
         "load_seconds": round(retriever.load_seconds, 3),
-        "gold_chunks": row["gold_chunks"],
+        "gold_chunks": row["gold_chunks"] if is_golden else [],
         "source_status": source_status,
-        "gold_retrieved": any(
-            chunk["chunk_id"] in row["gold_chunks"]
-            for chunk in result.retrieval.chunks
+        "gold_retrieved": (
+            any(
+                chunk["chunk_id"] in row["gold_chunks"]
+                for chunk in result.retrieval.chunks
+            )
+            if is_golden
+            else None
         ),
         "retrieval": {
             "chunks": [

@@ -1,0 +1,212 @@
+{
+ "model": "gemini-3.6-flash",
+ "q_id": null,
+ "question": "What is the cooling-off period for a digital loan?",
+ "load_seconds": 10.203,
+ "gold_chunks": [
+  "rbi_digital_lending_2025_c0007"
+ ],
+ "source_status": {
+  "rbi_digital_lending_2025": "withdrawn",
+  "rbi_kyc_2016": "withdrawn",
+  "rbi_iracp_2025": "withdrawn",
+  "rbi_fair_practices_code": "no_withdrawal_stamp",
+  "synthetic_policy_v1": "internal_synthetic"
+ },
+ "gold_retrieved": false,
+ "retrieval": {
+  "chunks": [
+   {
+    "chunk_id": "rbi_digital_lending_2025_c0008",
+    "doc_id": "rbi_digital_lending_2025",
+    "pages": [
+     10
+    ],
+    "section": "10. Cooling-off period"
+   },
+   {
+    "chunk_id": "synthetic_policy_v1_c0004",
+    "doc_id": "synthetic_policy_v1",
+    "pages": [
+     0
+    ],
+    "section": "5. Digital personal loans (SC-PL digital channel)"
+   },
+   {
+    "chunk_id": "synthetic_policy_v1_c0008",
+    "doc_id": "synthetic_policy_v1",
+    "pages": [
+     0
+    ],
+    "section": "10. Deliberately-stricter register"
+   },
+   {
+    "chunk_id": "rbi_digital_lending_2025_c0002",
+    "doc_id": "rbi_digital_lending_2025",
+    "pages": [
+     4,
+     5
+    ],
+    "section": "4. Definitions"
+   },
+   {
+    "chunk_id": "synthetic_policy_v1_c0007",
+    "doc_id": "synthetic_policy_v1",
+    "pages": [
+     0
+    ],
+    "section": "9. Records and privacy"
+   },
+   {
+    "chunk_id": "rbi_digital_lending_2025_c0025",
+    "doc_id": "rbi_digital_lending_2025",
+    "pages": [
+     23,
+     24
+    ],
+    "section": "30. Repeal provisions"
+   }
+  ],
+  "fused": [
+   {
+    "chunk_id": "rbi_digital_lending_2025_c0008",
+    "score": 0.03278688524590164
+   },
+   {
+    "chunk_id": "synthetic_policy_v1_c0004",
+    "score": 0.03200204813108039
+   },
+   {
+    "chunk_id": "synthetic_policy_v1_c0008",
+    "score": 0.03149801587301587
+   },
+   {
+    "chunk_id": "rbi_digital_lending_2025_c0002",
+    "score": 0.030536130536130537
+   },
+   {
+    "chunk_id": "synthetic_policy_v1_c0007",
+    "score": 0.030017921146953404
+   },
+   {
+    "chunk_id": "rbi_digital_lending_2025_c0025",
+    "score": 0.02844551282051282
+   }
+  ],
+  "dense_top": [
+   {
+    "chunk_id": "rbi_digital_lending_2025_c0008",
+    "score": 0.7417682409286499
+   },
+   {
+    "chunk_id": "synthetic_policy_v1_c0004",
+    "score": 0.6248796582221985
+   },
+   {
+    "chunk_id": "synthetic_policy_v1_c0008",
+    "score": 0.5888864398002625
+   },
+   {
+    "chunk_id": "rbi_digital_lending_2025_c0025",
+    "score": 0.5618741512298584
+   },
+   {
+    "chunk_id": "rbi_digital_lending_2025_c0001",
+    "score": 0.5534557104110718
+   },
+   {
+    "chunk_id": "rbi_digital_lending_2025_c0002",
+    "score": 0.532569408416748
+   }
+  ],
+  "bm25_top": [
+   {
+    "chunk_id": "rbi_digital_lending_2025_c0008",
+    "score": 21.79108937282415
+   },
+   {
+    "chunk_id": "synthetic_policy_v1_c0007",
+    "score": 19.76658750774624
+   },
+   {
+    "chunk_id": "synthetic_policy_v1_c0004",
+    "score": 19.039992366472642
+   },
+   {
+    "chunk_id": "synthetic_policy_v1_c0008",
+    "score": 16.342557797870302
+   },
+   {
+    "chunk_id": "rbi_digital_lending_2025_c0002",
+    "score": 12.957509677729593
+   },
+   {
+    "chunk_id": "rbi_iracp_2025_c0015",
+    "score": 12.630460217901904
+   }
+  ],
+  "timings": {
+   "dense_seconds": 2.3562,
+   "bm25_seconds": 0.002,
+   "fusion_seconds": 0.0001,
+   "retrieval_seconds": 2.3582
+  }
+ },
+ "prompt_chars": {
+  "system": 1645,
+  "user": 10486
+ },
+ "repair_prompt_chars": null,
+ "validation": [
+  {
+   "ok": true,
+   "checked": 2,
+   "violations": []
+  }
+ ],
+ "attempts": 1,
+ "repaired": false,
+ "fallback": false,
+ "answer": {
+  "claims": [
+   {
+    "text": "Under internal company policy, the cooling-off period for digital personal loans of seven days' tenor or longer is five calendar days from disbursal, during which the borrower may exit by paying principal and proportionate APR without penalty.",
+    "citations": [
+     {
+      "doc_id": "synthetic_policy_v1",
+      "page": 0,
+      "quote": "five calendar days from disbursal on loans of seven days' tenor or longer, during which the borrower may exit by paying principal and proportionate APR without penalty."
+     }
+    ]
+   },
+   {
+    "text": "Under the withdrawn 2025 RBI Digital Lending Directions, the cooling-off period was required to be determined by the Board of the RE as laid down in their loan policy, subject to not being less than one day.",
+    "citations": [
+     {
+      "doc_id": "rbi_digital_lending_2025",
+      "page": 10,
+      "quote": "The cooling off period shall be determined by the Board of the RE as laid down in their loan policy, subject to the period so determined not being less than one day."
+     }
+    ]
+   }
+  ],
+  "refuse": false,
+  "reason": ""
+ },
+ "rendered": "1. Under internal company policy, the cooling-off period for digital personal loans of seven days' tenor or longer is five calendar days from disbursal, during which the borrower may exit by paying principal and proportionate APR without penalty.\n   - [synthetic_policy_v1 unpaginated] \"five calendar days from disbursal on loans of seven days' tenor or longer, during which the borrower may exit by paying principal and proportionate APR without penalty.\"\n2. Under the withdrawn 2025 RBI Digital Lending Directions, the cooling-off period was required to be determined by the Board of the RE as laid down in their loan policy, subject to not being less than one day.\n   - [rbi_digital_lending_2025 p.10] (source withdrawn) \"The cooling off period shall be determined by the Board of the RE as laid down in their loan policy, subject to the period so determined not being less than one day.\"",
+ "usage": {
+  "prompt_token_count": 3323,
+  "candidates_token_count": 222,
+  "thoughts_token_count": 2016,
+  "total_token_count": 5561
+ },
+ "timings": {
+  "retrieval_seconds": 2.3583,
+  "prompt_seconds": 0.0043,
+  "generation_seconds": 62.0376,
+  "validation_seconds": 0.0018,
+  "repair_prompt_seconds": 0.0,
+  "render_seconds": 0.0001,
+  "total_seconds": 64.4021
+ }
+}
