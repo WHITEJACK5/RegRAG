@@ -47,7 +47,6 @@ SYSTEM = (
     "excerpt, say so in the claim text (for example, 'the withdrawn 2016 KYC "
     "direction'). Never present a withdrawn edition as current law.\n\n"
     f"Answer shape:\n{JSON_SHAPE}\n"
-    f"Answer shape:\n{JSON_SHAPE}\n"
     f"Refusal shape:\n{REFUSAL_SHAPE}\n"
 )
 

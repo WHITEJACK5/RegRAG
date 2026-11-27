@@ -120,7 +120,6 @@ def answer_question(
     repaired = False
     fallback = False
     repair_prompt: Prompt | None = None
-    repair_prompt: Prompt | None = None
     generation_seconds = t3 - t2
     validation_seconds = t4 - t3
     repair_prompt_seconds = 0.0
