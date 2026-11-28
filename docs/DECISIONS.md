@@ -595,3 +595,31 @@ insufficient. D19 must treat model saturation as a first-class failure and
 surface it; the pipeline already does the right thing by propagating
 ServerError instead of fabricating a refusal. The trace succeeded with no code
 change once capacity returned, which confirms the failures were provider-side.
+
+## D15 - Free-tier quota is 20 requests per day per model (2026-11-28)
+
+The 429 on 27 Nov named GenerateRequestsPerDayPerProjectPerModel-FreeTier
+with quotaValue 20 and a retryDelay of 55983 s. That is a hard daily cap per
+model, not a per-minute rate limit, so a twenty-answer judge run consumes an
+entire model's day. Generation budget is now a first-class constraint:
+answers and judge must be allocated to different models, and a model that
+serves answers cannot also judge the same day.
+
+The planned allocation was 3.7/3.8 for the four missing answers and 3.6 for
+the twenty judge calls. On 28 Nov the structured path returned 503 for 3.8,
+3.7, and 3.6 in succession, while G021 succeeded on 3.8 after 528 s of
+SDK-internal backoff. The 503s are capacity, not quota: a 429 names the
+quota metric, a 503 does not, and the same model answered a row minutes
+earlier. D19 must treat model saturation as a first-class failure and
+surface it; retrying inside the SDK is not a substitute for a capacity
+window.
+
+Consequence: the sample is 17 of 20 answerable rows (G022-G024 missing), so
+labels and the judge cannot start. The judge remains 3.6 for all twenty
+answers. If only 3.6 serves, the fallback is three answers on 3.6 and a
+17+3 judge split across two days, same model, rather than a cross-model
+judge.
+
+The daily count
+
+Today may not yield nine substantive commits if the provider stays down. Do not invent empty commits. The honest options are to document the outage as a second accepted exception, like D5's eight, or to commit the availability record and the progress state and count those. Decide explicitly and record it; a silent short day is worse than a stated one.
