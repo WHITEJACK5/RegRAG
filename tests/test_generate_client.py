@@ -213,3 +213,29 @@ def test_structured_call_captures_usage():
         "prompt_token_count": 40,
         "total_token_count": 55,
     }
+
+def test_text_transport_sends_no_server_schema():
+    client = FakeClient(json.dumps(payload()))
+    generate_structured_with_usage(client, PROMPT, Answer, transport="text")
+    config = client.models.calls[0]["config"]
+    assert "response_schema" not in config
+    assert "response_mime_type" not in config
+    assert config["system_instruction"] == PROMPT.system
+
+
+def test_text_transport_strips_a_json_fence():
+    fenced = "```json\n" + json.dumps(payload()) + "\n```"
+    result = generate_structured_with_usage(
+        FakeClient(fenced), PROMPT, Answer, transport="text"
+    )
+    assert isinstance(result.value, Answer)
+
+
+def test_unknown_transport_is_rejected():
+    with pytest.raises(ValueError):
+        generate_structured_with_usage(
+            FakeClient(json.dumps(payload())),
+            PROMPT,
+            Answer,
+            transport="xml",
+        )
