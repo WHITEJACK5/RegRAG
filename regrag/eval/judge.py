@@ -144,10 +144,11 @@ def judge_answer(
     claims: Sequence[Claim],
     *,
     model: str = MODEL_NAME,
+    transport: str = "schema",
 ) -> JudgeReport:
     prompt = build_judge_prompt(question, claims)
     result = generate_structured_with_usage(
-        client, prompt, JudgeVerdicts, model=model
+        client, prompt, JudgeVerdicts, model=model, transport=transport
     )
     verdicts = check_coverage(result.value.verdicts, len(claims))
     return JudgeReport(

@@ -87,6 +87,7 @@ def answer_question(
     client: GenerativeClient,
     block_map: Mapping[str, Mapping[str, object]],
     model: str = MODEL_NAME,
+    transport: str = "schema",
     top_n: int = 6,
     source_status: Mapping[str, str] | None = None,
 ) -> RagResult:
@@ -104,7 +105,7 @@ def answer_question(
     t2 = time.perf_counter()
 
     generation: Generation = generate_answer_with_usage(
-        client, prompt, model=model
+        client, prompt, model=model, transport=transport
     )
     t3 = time.perf_counter()
 
@@ -132,7 +133,7 @@ def answer_question(
         repair_prompt_seconds = t6 - t5
 
         second: Generation = generate_answer_with_usage(
-            client, repair_prompt, model=model
+            client, repair_prompt, model=model, transport=transport
         )
         t7 = time.perf_counter()
         generation_seconds += t7 - t6

@@ -72,6 +72,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--sample", type=Path, default=SAMPLE)
     parser.add_argument("--out", type=Path, default=OUT)
     parser.add_argument("--model", default=MODEL_NAME)
+    parser.add_argument(
+        "--transport", choices=("schema", "text"), default="schema"
+    )
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--sleep", type=float, default=0.0)
     args = parser.parse_args(argv)
@@ -145,7 +148,8 @@ def main(argv: list[str] | None = None) -> int:
         started = time.perf_counter()
         try:
             report = judge_answer(
-                client, row["question"], claims, model=args.model
+                client, row["question"], claims, model=args.model,
+                transport=args.transport,
             )
         except Exception as exc:
             print(
@@ -158,6 +162,7 @@ def main(argv: list[str] | None = None) -> int:
             "q_id": q_id,
             "question": row["question"],
             "model": report.model,
+            "transport": args.transport,
             "verdicts": [
                 verdict.model_dump() for verdict in report.verdicts
             ],

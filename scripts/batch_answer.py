@@ -82,6 +82,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help=f"generation model (default {MODEL_NAME})",
     )
     parser.add_argument(
+        "--transport",
+        choices=("schema", "text"),
+        default="schema",
+        help="provider path: schema-constrained or plain text (default schema)",
+    )
+    parser.add_argument(
         "--sleep",
         type=float,
         default=0.0,
@@ -97,7 +103,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return args
 
 
-def row_payload(row: dict, result: RagResult) -> dict:
+def row_payload(
+    row: dict, result: RagResult, transport: str = "schema"
+) -> dict:
     gold_chunks = row.get("gold_chunks") or []
     return {
         "q_id": row["q_id"],
@@ -115,6 +123,7 @@ def row_payload(row: dict, result: RagResult) -> dict:
         "answer": result.answer.model_dump(),
         "rendered": result.rendered,
         "model": result.model,
+        "transport": transport,
         "usage": result.usage,
         "timings": result.timings,
         "attempts": result.attempts,
@@ -173,6 +182,7 @@ def main(argv: list[str] | None = None) -> int:
                 block_map=blocks,
                 source_status=source_status,
                 model=args.model,
+                transport=args.transport,
             )
         except Exception as exc:
             print(
@@ -181,7 +191,7 @@ def main(argv: list[str] | None = None) -> int:
                 flush=True,
             )
             raise
-        payload = row_payload(row, result)
+        payload = row_payload(row, result, args.transport)
         with OUT.open("a", encoding="utf-8") as handle:
             handle.write(json.dumps(payload, ensure_ascii=False) + "\n")
         claims = len(payload["answer"]["claims"])

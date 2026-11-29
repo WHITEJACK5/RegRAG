@@ -86,28 +86,89 @@ def _usage(response: Any) -> dict[str, int]:
     return usage
 
 
+FENCE = "```"
+
+
+def _strip_fences(text: str) -> str:
+    """Remove one markdown code fence around a JSON payload, if present.
+
+    Only the text transport needs this. The schema transport constrains the
+    server output, so it cannot arrive fenced; the text transport relies on
+    rule 7 of the system instruction instead, and a fence is the most likely
+    way that rule gets broken.
+    """
+    body = text.strip()
+    if not body.startswith(FENCE):
+        return body
+    body = body[len(FENCE):].lstrip()
+    if body.startswith("json"):
+        body = body[4:]
+    end = body.rfind(FENCE)
+    if end != -1:
+        body = body[:end]
+    return body.strip()
+
+
+FENCE = "```"
+
+
+def _strip_fences(text: str) -> str:
+    """Remove one markdown code fence around a JSON payload, if present.
+
+    Only the text transport needs this. The schema transport constrains the
+    server output, so it cannot arrive fenced; the text transport relies on
+    rule 7 of the system instruction instead, and a fence is the most likely
+    way that rule gets broken.
+    """
+    body = text.strip()
+    if not body.startswith(FENCE):
+        return body
+    body = body[len(FENCE):].lstrip()
+    if body.startswith("json"):
+        body = body[4:]
+    end = body.rfind(FENCE)
+    if end != -1:
+        body = body[:end]
+    return body.strip()
+
+
 def generate_structured_with_usage(
     client: GenerativeClient,
     prompt: Prompt,
     schema: type[SchemaT],
     *,
     model: str = MODEL_NAME,
+    transport: str = "schema",
 ) -> StructuredGeneration[SchemaT]:
-    """One call, one JSON schema, one parsed value."""
-    response = client.models.generate_content(
-        model=model,
-        contents=prompt.user,
-        config={
+    """One call, one JSON schema, one parsed value.
+
+    transport="schema" lets the server constrain decoding to the schema.
+    transport="text" sends no schema and relies on the system instruction
+    plus local Pydantic validation. The second exists because on 29 Nov the
+    schema path returned 503 for every model while plain text served the same
+    models in seconds. It is a recorded fallback, not a preference.
+    """
+    if transport == "schema":
+        config: dict[str, Any] = {
             "system_instruction": prompt.system,
             "response_mime_type": "application/json",
             "response_schema": api_schema(schema),
-        },
+        }
+    elif transport == "text":
+        config = {"system_instruction": prompt.system}
+    else:
+        raise ValueError(f"unknown transport: {transport!r}")
+
+    response = client.models.generate_content(
+        model=model,
+        contents=prompt.user,
+        config=config,
     )
     text = response.text
     if not text:
         raise GenerationError("model returned no text")
     try:
-        value = schema.model_validate_json(text)
+        value = schema.model_validate_json(_strip_fences(text))
     except ValidationError as exc:
         raise SchemaError(
             f"response does not match {schema.__name__}: {exc}"
@@ -119,9 +180,12 @@ def generate_answer_with_usage(
     client: GenerativeClient,
     prompt: Prompt,
     *,
-    model: str = MODEL_NAME,
+     model: str = MODEL_NAME,
+    transport: str = "schema",
 ) -> Generation:
-    result = generate_structured_with_usage(client, prompt, Answer, model=model)
+    result = generate_structured_with_usage(
+        client, prompt, Answer, model=model, transport=transport
+    )
     return Generation(answer=result.value, usage=result.usage)
 
 
