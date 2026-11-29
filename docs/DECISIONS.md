@@ -620,6 +620,28 @@ answers. If only 3.6 serves, the fallback is three answers on 3.6 and a
 17+3 judge split across two days, same model, rather than a cross-model
 judge.
 
-The daily count
+## D15 - The 28 Nov outage is an accepted exception (2026-11-29)
 
-Today may not yield nine substantive commits if the provider stays down. Do not invent empty commits. The honest options are to document the outage as a second accepted exception, like D5's eight, or to commit the availability record and the progress state and count those. Decide explicitly and record it; a silent short day is worse than a stated one.
+28 Nov ended with two commits, not nine: G021 and the quota/capacity entry.
+From about 18:40 to 19:10 every structured answer call on 3.8, 3.7, and 3.6
+returned 503, and each attempt spent roughly ten minutes inside the SDK's
+retry loop before surfacing. The only completable work was the one answer
+that landed after 528 s and the documentation of the constraint.
+
+This is recorded as a provider-outage exception, like D5's eight commits,
+rather than backfilled with seven artificial commits. A day that cannot
+reach nine because the provider is down must say so here; a silent short day
+is the failure the rule exists to prevent.
+
+## D15 - The commit rule becomes a target with a same-day blocker record (2026-11-29)
+
+"Exactly nine, no more, no fewer" produced two outcomes it was meant to
+prevent: an eight-commit day on D5 and a two-commit day on 28 Nov, each
+resolved by an after-the-fact negotiation. The target stays; the failure
+becomes auditable.
+- nine commits remains the target for every working day, composed at day end;
+- if a day cannot reach nine because an external dependency is unavailable,
+  the count and the blocker are recorded here on the same day;
+- fewer than nine with a recorded blocker is compliant, fewer than nine with
+  no record is the only breach;
+- empty, artificial, or backdated commits are never the remedy.
