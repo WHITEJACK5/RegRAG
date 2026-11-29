@@ -18,7 +18,7 @@ with sessions; the window end (Sun 6 Dec) does not.
 | D12 · Sun 22 Nov | generation JSON contract · instruction hierarchy · live one-question smoke | ✅ DONE (115 tests; G001 18.16 s, n=1) |
 | D13 · Mon 23 Nov | wire retrieval → prompt → generation; render citations and refusals | ✅ DONE (151 tests; live smoke 4.25 s, n=2; G001 gold chunk not retrieved) |
 | D14 · Tue 24 – Thu 26 Nov | citation validator; one retry; fallback to refusal; corpus status v2, re-parse/re-chunk, policy v1.1, re-score; live traces | ✅ DONE (210 tests; 411 blocks / 230 chunks; cooling-off 62.0 s with withdrawn label; G001 7.1 s, gold still rank 7) |
-| D15 · Fri 27 Nov | judge rubric; hand-label 20 answers; judge agreement reported | ☐ |
+| D15 - Fri 27 Nov | judge rubric; hand-label 20 answers; judge agreement reported | ~ PARTIAL: 19/20 judged; G024 on 30 Nov |
 | D16 · Mon 30 Nov | refusal threshold tuned on the unanswerable set | ☐ |
 | D17 · Tue 1 Dec | PII redaction; 10-attack injection suite | ☐ |
 | D18 · Wed 2 Dec | full evaluation run; `eval_report.md`; CI gate; break it once on purpose | ☐ |
