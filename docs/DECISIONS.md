@@ -639,9 +639,36 @@ is the failure the rule exists to prevent.
 prevent: an eight-commit day on D5 and a two-commit day on 28 Nov, each
 resolved by an after-the-fact negotiation. The target stays; the failure
 becomes auditable.
+
 - nine commits remains the target for every working day, composed at day end;
 - if a day cannot reach nine because an external dependency is unavailable,
   the count and the blocker are recorded here on the same day;
 - fewer than nine with a recorded blocker is compliant, fewer than nine with
   no record is the only breach;
 - empty, artificial, or backdated commits are never the remedy.
+
+## D15 - The provider has two failure modes, not one (2026-11-29)
+
+Between 13:00 and 14:00 on 29 Nov, gemini-3.8-flash answered a 16,200
+character plain-text prompt in seconds while a twenty-word response_schema
+call returned 503. Constrained decoding is a scarcer pool than plain text,
+which is why a text transport was added and recorded per row.
+
+By 17:30 the same model family returned 503 on the text transport as well.
+The fallback is an escape hatch, not a guarantee: it widens the set of
+working paths, it does not remove provider saturation. D19 must surface both
+modes distinctly instead of reporting "Gemini is down".
+
+## D15 - Nineteen of twenty answers are judged; G024 carries to 30 Nov (2026-11-29)
+
+gemini-3.6-flash reached its twenty-request daily cap at G024, and 3.7
+returned 503 on both the schema and text transports. 3.8 was rejected as a
+judge because it generated G024; a model scoring its own answer is the one
+substitution that would corrupt the result. The verdict waits for 3.6's
+reset, where G024 is the first call of the day: same judge model, same
+transport, same prompt as the other nineteen.
+
+This is a one-day slip on one row, recorded rather than absorbed. D15 closes
+on 30 Nov with a complete sample and no cross-model or cross-transport
+verdict. The 429 also dates the reset at roughly 15:00 local, not 13:00, so
+30 Nov's API window opens mid-afternoon.
