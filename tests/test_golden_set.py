@@ -165,4 +165,12 @@ def test_multihop_needs_two_chunks():
     bad = [r["q_id"] for r in _rows()
            if r["type"] == "multihop" and len(r["gold_chunks"]) < 2]
     assert not bad, f"multihop rows with fewer than two gold chunks: {bad}"
-                
+
+
+def test_composition_is_frozen():
+    types = [r["type"] for r in _rows()]
+    assert len(types) == 40
+    assert types.count("lookup") == 14
+    assert types.count("numeric") == 8
+    assert types.count("multihop") == 10
+    assert types.count("unanswerable") == 8
