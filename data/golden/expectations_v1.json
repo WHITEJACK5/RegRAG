@@ -1,0 +1,6 @@
+{
+  "G002": {
+    "expectation": "either",
+    "reason": "The golden note allows a refusal or a statement that RBI does not cap rates. The batch answer stated the latter and validated, so both outcomes are correct and this row is not a negative for any refusal metric."
+  }
+}
