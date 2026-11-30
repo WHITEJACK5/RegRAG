@@ -1,0 +1,669 @@
+{
+ "pool": 30,
+ "model": "BAAI/bge-m3",
+ "n_total": 40,
+ "n_answerable": 32,
+ "n_unanswerable": 7,
+ "n_either": 1,
+ "overlay": {
+  "G002": {
+   "expectation": "either",
+   "reason": "The golden note allows a refusal or a statement that RBI does not cap rates. The batch answer stated the latter and validated, so both outcomes are correct and this row is not a negative for any refusal metric."
+  }
+ },
+ "load_seconds": 8.1,
+ "query_seconds": 18.46,
+ "signals": {
+  "dense_top1": {
+   "auc": 0.9911,
+   "frontier": [
+    {
+     "tau": 0.619035,
+     "gap": 0.000432,
+     "false_refusals": 2,
+     "false_answers": 0,
+     "refused_ids": [
+      "G015",
+      "G018"
+     ],
+     "answered_ids": []
+    },
+    {
+     "tau": 0.596628,
+     "gap": 0.003459,
+     "false_refusals": 0,
+     "false_answers": 1,
+     "refused_ids": [],
+     "answered_ids": [
+      "G020"
+     ]
+    }
+   ]
+  },
+  "dense_margin": {
+   "auc": 0.7946,
+   "frontier": [
+    {
+     "tau": 0.033794,
+     "gap": 0.000957,
+     "false_refusals": 19,
+     "false_answers": 0,
+     "refused_ids": [
+      "G001",
+      "G003",
+      "G004",
+      "G006",
+      "G007",
+      "G010",
+      "G011",
+      "G013",
+      "G014",
+      "G015",
+      "G016",
+      "G017",
+      "G018",
+      "G024",
+      "G028",
+      "G030",
+      "G031",
+      "G033",
+      "G036"
+     ],
+     "answered_ids": []
+    },
+    {
+     "tau": 0.022282,
+     "gap": 3.9e-05,
+     "false_refusals": 14,
+     "false_answers": 1,
+     "refused_ids": [
+      "G001",
+      "G003",
+      "G004",
+      "G007",
+      "G011",
+      "G013",
+      "G014",
+      "G015",
+      "G016",
+      "G018",
+      "G028",
+      "G030",
+      "G031",
+      "G036"
+     ],
+     "answered_ids": [
+      "G020"
+     ]
+    },
+    {
+     "tau": 0.012922,
+     "gap": 0.000275,
+     "false_refusals": 6,
+     "false_answers": 2,
+     "refused_ids": [
+      "G001",
+      "G003",
+      "G004",
+      "G015",
+      "G028",
+      "G036"
+     ],
+     "answered_ids": [
+      "G020",
+      "G039"
+     ]
+    },
+    {
+     "tau": 0.006509,
+     "gap": 0.00356,
+     "false_refusals": 2,
+     "false_answers": 3,
+     "refused_ids": [
+      "G001",
+      "G015"
+     ],
+     "answered_ids": [
+      "G005",
+      "G020",
+      "G039"
+     ]
+    },
+    {
+     "tau": 0.002548,
+     "gap": 0.000598,
+     "false_refusals": 1,
+     "false_answers": 6,
+     "refused_ids": [
+      "G001"
+     ],
+     "answered_ids": [
+      "G005",
+      "G019",
+      "G020",
+      "G037",
+      "G039",
+      "G040"
+     ]
+    }
+   ]
+  },
+  "bm25_top1": {
+   "auc": 0.9375,
+   "frontier": [
+    {
+     "tau": 24.782677,
+     "gap": 0.257948,
+     "false_refusals": 3,
+     "false_answers": 0,
+     "refused_ids": [
+      "G001",
+      "G021",
+      "G036"
+     ],
+     "answered_ids": []
+    },
+    {
+     "tau": 18.222106,
+     "gap": 2.311144,
+     "false_refusals": 1,
+     "false_answers": 4,
+     "refused_ids": [
+      "G001"
+     ],
+     "answered_ids": [
+      "G005",
+      "G019",
+      "G020",
+      "G038"
+     ]
+    },
+    {
+     "tau": 12.00877,
+     "gap": 3.74687,
+     "false_refusals": 0,
+     "false_answers": 6,
+     "refused_ids": [],
+     "answered_ids": [
+      "G005",
+      "G019",
+      "G020",
+      "G037",
+      "G038",
+      "G039"
+     ]
+    }
+   ]
+  },
+  "rrf_top1": {
+   "auc": 0.779,
+   "frontier": [
+    {
+     "tau": 0.032655,
+     "gap": 0.000264,
+     "false_refusals": 20,
+     "false_answers": 1,
+     "refused_ids": [
+      "G001",
+      "G003",
+      "G004",
+      "G006",
+      "G007",
+      "G008",
+      "G011",
+      "G013",
+      "G015",
+      "G016",
+      "G017",
+      "G018",
+      "G024",
+      "G025",
+      "G027",
+      "G028",
+      "G030",
+      "G031",
+      "G033",
+      "G035"
+     ],
+     "answered_ids": [
+      "G019"
+     ]
+    },
+    {
+     "tau": 0.032394,
+     "gap": 0.000256,
+     "false_refusals": 7,
+     "false_answers": 2,
+     "refused_ids": [
+      "G001",
+      "G006",
+      "G007",
+      "G011",
+      "G013",
+      "G015",
+      "G033"
+     ],
+     "answered_ids": [
+      "G019",
+      "G038"
+     ]
+    },
+    {
+     "tau": 0.03201,
+     "gap": 1.6e-05,
+     "false_refusals": 0,
+     "false_answers": 4,
+     "refused_ids": [],
+     "answered_ids": [
+      "G005",
+      "G019",
+      "G038",
+      "G040"
+     ]
+    }
+   ]
+  }
+ },
+ "rows": [
+  {
+   "q_id": "G001",
+   "type": "lookup",
+   "kind": "ans",
+   "dense_top1": 0.619251,
+   "dense_margin": 0.00094,
+   "bm25_top1": 13.882205,
+   "rrf_top1": 0.032258,
+   "dense_top1_id": "rbi_digital_lending_2025_c0000"
+  },
+  {
+   "q_id": "G002",
+   "type": "unanswerable",
+   "kind": "either",
+   "dense_top1": 0.644046,
+   "dense_margin": 0.047459,
+   "bm25_top1": 21.972695,
+   "rrf_top1": 0.032522,
+   "dense_top1_id": "rbi_fair_practices_code_c0006"
+  },
+  {
+   "q_id": "G003",
+   "type": "numeric",
+   "kind": "ans",
+   "dense_top1": 0.697401,
+   "dense_margin": 0.012193,
+   "bm25_top1": 44.44476,
+   "rrf_top1": 0.032522,
+   "dense_top1_id": "synthetic_policy_v1_c0005"
+  },
+  {
+   "q_id": "G004",
+   "type": "lookup",
+   "kind": "ans",
+   "dense_top1": 0.674477,
+   "dense_margin": 0.012479,
+   "bm25_top1": 33.498598,
+   "rrf_top1": 0.032522,
+   "dense_top1_id": "rbi_digital_lending_2025_c0004"
+  },
+  {
+   "q_id": "G005",
+   "type": "unanswerable",
+   "kind": "unans",
+   "dense_top1": 0.590156,
+   "dense_margin": 0.012785,
+   "bm25_top1": 23.97292,
+   "rrf_top1": 0.032266,
+   "dense_top1_id": "rbi_fair_practices_code_c0002"
+  },
+  {
+   "q_id": "G006",
+   "type": "numeric",
+   "kind": "ans",
+   "dense_top1": 0.66799,
+   "dense_margin": 0.029634,
+   "bm25_top1": 27.197673,
+   "rrf_top1": 0.032266,
+   "dense_top1_id": "rbi_iracp_2025_c0002"
+  },
+  {
+   "q_id": "G007",
+   "type": "multihop",
+   "kind": "ans",
+   "dense_top1": 0.662771,
+   "dense_margin": 0.018939,
+   "bm25_top1": 33.20309,
+   "rrf_top1": 0.032258,
+   "dense_top1_id": "rbi_fair_practices_code_c0003"
+  },
+  {
+   "q_id": "G008",
+   "type": "numeric",
+   "kind": "ans",
+   "dense_top1": 0.693488,
+   "dense_margin": 0.084987,
+   "bm25_top1": 45.651594,
+   "rrf_top1": 0.032522,
+   "dense_top1_id": "rbi_iracp_2025_c0034"
+  },
+  {
+   "q_id": "G009",
+   "type": "numeric",
+   "kind": "ans",
+   "dense_top1": 0.731423,
+   "dense_margin": 0.110895,
+   "bm25_top1": 32.191375,
+   "rrf_top1": 0.032787,
+   "dense_top1_id": "rbi_fair_practices_code_c0004"
+  },
+  {
+   "q_id": "G010",
+   "type": "numeric",
+   "kind": "ans",
+   "dense_top1": 0.650443,
+   "dense_margin": 0.029485,
+   "bm25_top1": 65.484953,
+   "rrf_top1": 0.032787,
+   "dense_top1_id": "rbi_iracp_2025_c0002"
+  },
+  {
+   "q_id": "G011",
+   "type": "numeric",
+   "kind": "ans",
+   "dense_top1": 0.621776,
+   "dense_margin": 0.020332,
+   "bm25_top1": 37.725285,
+   "rrf_top1": 0.032266,
+   "dense_top1_id": "rbi_iracp_2025_c0053"
+  },
+  {
+   "q_id": "G012",
+   "type": "lookup",
+   "kind": "ans",
+   "dense_top1": 0.764,
+   "dense_margin": 0.114413,
+   "bm25_top1": 43.433861,
+   "rrf_top1": 0.032787,
+   "dense_top1_id": "rbi_digital_lending_2025_c0008"
+  },
+  {
+   "q_id": "G013",
+   "type": "lookup",
+   "kind": "ans",
+   "dense_top1": 0.647784,
+   "dense_margin": 0.01306,
+   "bm25_top1": 25.044691,
+   "rrf_top1": 0.032266,
+   "dense_top1_id": "rbi_fair_practices_code_c0004"
+  },
+  {
+   "q_id": "G014",
+   "type": "lookup",
+   "kind": "ans",
+   "dense_top1": 0.705352,
+   "dense_margin": 0.020485,
+   "bm25_top1": 28.741948,
+   "rrf_top1": 0.032787,
+   "dense_top1_id": "rbi_digital_lending_2025_c0002"
+  },
+  {
+   "q_id": "G015",
+   "type": "lookup",
+   "kind": "ans",
+   "dense_top1": 0.598357,
+   "dense_margin": 0.002847,
+   "bm25_top1": 25.134401,
+   "rrf_top1": 0.032266,
+   "dense_top1_id": "rbi_iracp_2025_c0068"
+  },
+  {
+   "q_id": "G016",
+   "type": "lookup",
+   "kind": "ans",
+   "dense_top1": 0.67893,
+   "dense_margin": 0.017417,
+   "bm25_top1": 25.597738,
+   "rrf_top1": 0.032522,
+   "dense_top1_id": "rbi_fair_practices_code_c0004"
+  },
+  {
+   "q_id": "G017",
+   "type": "multihop",
+   "kind": "ans",
+   "dense_top1": 0.660081,
+   "dense_margin": 0.022728,
+   "bm25_top1": 33.22036,
+   "rrf_top1": 0.032522,
+   "dense_top1_id": "rbi_fair_practices_code_c0002"
+  },
+  {
+   "q_id": "G018",
+   "type": "lookup",
+   "kind": "ans",
+   "dense_top1": 0.611549,
+   "dense_margin": 0.02124,
+   "bm25_top1": 36.150911,
+   "rrf_top1": 0.032522,
+   "dense_top1_id": "synthetic_policy_v1_c0004"
+  },
+  {
+   "q_id": "G019",
+   "type": "unanswerable",
+   "kind": "unans",
+   "dense_top1": 0.580204,
+   "dense_margin": 0.00356,
+   "bm25_top1": 22.030058,
+   "rrf_top1": 0.032787,
+   "dense_top1_id": "rbi_iracp_2025_c0066"
+  },
+  {
+   "q_id": "G020",
+   "type": "unanswerable",
+   "kind": "unans",
+   "dense_top1": 0.618819,
+   "dense_margin": 0.033316,
+   "bm25_top1": 24.653703,
+   "rrf_top1": 0.032002,
+   "dense_top1_id": "rbi_fair_practices_code_c0003"
+  },
+  {
+   "q_id": "G021",
+   "type": "lookup",
+   "kind": "ans",
+   "dense_top1": 0.651128,
+   "dense_margin": 0.072285,
+   "bm25_top1": 19.377678,
+   "rrf_top1": 0.032787,
+   "dense_top1_id": "rbi_kyc_2016_c0014"
+  },
+  {
+   "q_id": "G022",
+   "type": "numeric",
+   "kind": "ans",
+   "dense_top1": 0.648478,
+   "dense_margin": 0.034272,
+   "bm25_top1": 40.615907,
+   "rrf_top1": 0.032787,
+   "dense_top1_id": "rbi_kyc_2016_c0058"
+  },
+  {
+   "q_id": "G023",
+   "type": "lookup",
+   "kind": "ans",
+   "dense_top1": 0.737571,
+   "dense_margin": 0.122512,
+   "bm25_top1": 38.012938,
+   "rrf_top1": 0.032787,
+   "dense_top1_id": "rbi_kyc_2016_c0045"
+  },
+  {
+   "q_id": "G024",
+   "type": "multihop",
+   "kind": "ans",
+   "dense_top1": 0.669842,
+   "dense_margin": 0.022302,
+   "bm25_top1": 29.393173,
+   "rrf_top1": 0.032522,
+   "dense_top1_id": "rbi_kyc_2016_c0016"
+  },
+  {
+   "q_id": "G025",
+   "type": "multihop",
+   "kind": "ans",
+   "dense_top1": 0.749417,
+   "dense_margin": 0.050426,
+   "bm25_top1": 39.563638,
+   "rrf_top1": 0.032522,
+   "dense_top1_id": "rbi_kyc_2016_c0043"
+  },
+  {
+   "q_id": "G026",
+   "type": "multihop",
+   "kind": "ans",
+   "dense_top1": 0.720647,
+   "dense_margin": 0.040258,
+   "bm25_top1": 35.629386,
+   "rrf_top1": 0.032787,
+   "dense_top1_id": "rbi_kyc_2016_c0017"
+  },
+  {
+   "q_id": "G027",
+   "type": "lookup",
+   "kind": "ans",
+   "dense_top1": 0.630762,
+   "dense_margin": 0.050919,
+   "bm25_top1": 46.435014,
+   "rrf_top1": 0.032522,
+   "dense_top1_id": "synthetic_policy_v1_c0001"
+  },
+  {
+   "q_id": "G028",
+   "type": "lookup",
+   "kind": "ans",
+   "dense_top1": 0.646664,
+   "dense_margin": 0.008289,
+   "bm25_top1": 31.985988,
+   "rrf_top1": 0.032522,
+   "dense_top1_id": "synthetic_policy_v1_c0001"
+  },
+  {
+   "q_id": "G029",
+   "type": "numeric",
+   "kind": "ans",
+   "dense_top1": 0.661473,
+   "dense_margin": 0.135583,
+   "bm25_top1": 34.119336,
+   "rrf_top1": 0.032787,
+   "dense_top1_id": "synthetic_policy_v1_c0001"
+  },
+  {
+   "q_id": "G030",
+   "type": "multihop",
+   "kind": "ans",
+   "dense_top1": 0.669356,
+   "dense_margin": 0.019631,
+   "bm25_top1": 53.078342,
+   "rrf_top1": 0.032522,
+   "dense_top1_id": "synthetic_policy_v1_c0001"
+  },
+  {
+   "q_id": "G031",
+   "type": "multihop",
+   "kind": "ans",
+   "dense_top1": 0.674858,
+   "dense_margin": 0.019772,
+   "bm25_top1": 32.947243,
+   "rrf_top1": 0.032522,
+   "dense_top1_id": "synthetic_policy_v1_c0001"
+  },
+  {
+   "q_id": "G032",
+   "type": "lookup",
+   "kind": "ans",
+   "dense_top1": 0.732869,
+   "dense_margin": 0.078889,
+   "bm25_top1": 34.146908,
+   "rrf_top1": 0.032787,
+   "dense_top1_id": "rbi_iracp_2025_c0006"
+  },
+  {
+   "q_id": "G033",
+   "type": "multihop",
+   "kind": "ans",
+   "dense_top1": 0.695706,
+   "dense_margin": 0.027826,
+   "bm25_top1": 31.448226,
+   "rrf_top1": 0.032018,
+   "dense_top1_id": "rbi_iracp_2025_c0071"
+  },
+  {
+   "q_id": "G034",
+   "type": "lookup",
+   "kind": "ans",
+   "dense_top1": 0.687473,
+   "dense_margin": 0.070341,
+   "bm25_top1": 24.911651,
+   "rrf_top1": 0.032787,
+   "dense_top1_id": "rbi_digital_lending_2025_c0006"
+  },
+  {
+   "q_id": "G035",
+   "type": "multihop",
+   "kind": "ans",
+   "dense_top1": 0.71044,
+   "dense_margin": 0.055438,
+   "bm25_top1": 29.893582,
+   "rrf_top1": 0.032522,
+   "dense_top1_id": "rbi_digital_lending_2025_c0010"
+  },
+  {
+   "q_id": "G036",
+   "type": "multihop",
+   "kind": "ans",
+   "dense_top1": 0.694159,
+   "dense_margin": 0.012705,
+   "bm25_top1": 19.685888,
+   "rrf_top1": 0.032787,
+   "dense_top1_id": "rbi_fair_practices_code_c0007"
+  },
+  {
+   "q_id": "G037",
+   "type": "unanswerable",
+   "kind": "unans",
+   "dense_top1": 0.545367,
+   "dense_margin": 0.004034,
+   "bm25_top1": 15.639787,
+   "rrf_top1": 0.031498,
+   "dense_top1_id": "rbi_kyc_2016_c0031"
+  },
+  {
+   "q_id": "G038",
+   "type": "unanswerable",
+   "kind": "unans",
+   "dense_top1": 0.594898,
+   "dense_margin": 0.002249,
+   "bm25_top1": 24.34026,
+   "rrf_top1": 0.032522,
+   "dense_top1_id": "synthetic_policy_v1_c0008"
+  },
+  {
+   "q_id": "G039",
+   "type": "unanswerable",
+   "kind": "unans",
+   "dense_top1": 0.543359,
+   "dense_margin": 0.022262,
+   "bm25_top1": 17.066534,
+   "rrf_top1": 0.031778,
+   "dense_top1_id": "rbi_fair_practices_code_c0008"
+  },
+  {
+   "q_id": "G040",
+   "type": "unanswerable",
+   "kind": "unans",
+   "dense_top1": 0.548387,
+   "dense_margin": 0.004729,
+   "bm25_top1": 10.135335,
+   "rrf_top1": 0.032266,
+   "dense_top1_id": "rbi_fair_practices_code_c0004"
+  }
+ ]
+}
