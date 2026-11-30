@@ -672,3 +672,70 @@ This is a one-day slip on one row, recorded rather than absorbed. D15 closes
 on 30 Nov with a complete sample and no cross-model or cross-transport
 verdict. The 429 also dates the reset at roughly 15:00 local, not 13:00, so
 30 Nov's API window opens mid-afternoon.
+
+## D15 — The closure slips one more day (2026-11-30)
+
+The 2026-11-29 entry said D15 would close on 30 Nov. It did not: 3.6 returned
+503 at 19:45 on both the schema and text transports, and 3.7 returned 503 on
+both as well. No quota was spent, so nothing was wasted except wall clock.
+G024 remains the only unjudged answer. The first call of the next window is
+3.6 on the schema transport; the 3.7 fallback remains available with the
+cross-model deviation recorded and a sensitivity comparison of the 29-claim
+and 33-claim kappas.
+
+## D16 — G005 was not silent, and the search proved the wrong thing (2026-11-30)
+
+The golden set called G005 ("minimum CIBIL score for a personal loan")
+unanswerable on the claim that no document prescribes a credit-score cutoff.
+synthetic_policy_v1_c0002 says otherwise: 700 for SC-PL and SC-CD, 650 for
+SC-VL. The batch had answered it with that exact quote, and the citation
+validated.
+
+The D4 entry of 2026-11-12 recorded that G005's silence "was verified". It was
+verified against the asker's word. "CIBIL" appears nowhere in the corpus;
+"credit-bureau score" does. A zero-hit search on the question's vocabulary is
+not evidence of silence, and the 2026-11-20 searches for G037-G040, which
+searched the concept rather than the word, are the standard G005 failed.
+
+G005 is replaced, not deleted, by a branch-authorisation question with its own
+dated search: "new branch", "open a branch", "branch licence" and "branch
+authorization" all return zero across the 230 chunks. Composition is unchanged
+at 40 rows (14 lookup / 8 numeric / 10 multihop / 8 unanswerable).
+
+G002 stays and is marked "either" in data/golden/expectations_v1.json. Its
+note allows a refusal or a statement that RBI does not cap rates; the batch
+stated the latter and validated, so it is not a negative for any refusal
+metric. Scoring exceptions belong in the overlay, not in the question bank.
+
+The stale G005 answer row is removed from batch_answers_v1.jsonl. Git keeps
+it; the q_id now names a different question, so leaving it in place would
+corrupt any join.
+
+## D16 — No retrieval gate: every safe cut sits on a knife edge (2026-11-30)
+
+With G002 excluded as "either", the fit is 32 answerable and 7 unanswerable.
+dense_top1 orders them almost perfectly (AUC 0.991), but the frontier has only
+two undominated cuts:
+
+- tau 0.5966: no valid question refused, G020 missed, gap 0.0035. G015, a
+  valid lookup, sits 0.0018 above the line.
+- tau 0.6190: every negative caught, G015 and G018 refused, gap 0.0004.
+
+The rule frozen before the run required AUC >= 0.90, zero false refusals, at
+most one missed negative, and a gap of at least 0.02. The first cut fails the
+gap; the second fails refusals and the gap. Nothing satisfies all four.
+
+The other signals are worse. BM25's zero-refusal cut misses six of seven.
+rrf_top1 is effectively binary (AUC 0.779), because its score is 1/61 or 2/61.
+dense_margin is weak (AUC 0.795).
+
+The new G005 sharpens the point: the branch question scores 0.5902, higher
+than the CIBIL question it replaced (0.5819), while remaining unanswerable.
+Retrieval similarity measures topical proximity, not whether a passage
+contains the answer. A gate here would refuse G015 on a 0.002 embedding drift
+and still let G020 through.
+
+Refusal stays prompt-side; the batch shows it working (G019 refused with a
+correct reason). The frontier is recorded in data/eval/refusal_v1.json so a
+future corpus with more in-domain negatives is measured against the same rule,
+not a retuned one.
