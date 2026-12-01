@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
-from typing import Literal, Sequence
+from typing import Literal, Mapping, Sequence
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -136,6 +136,24 @@ def check_coverage(
             f"got {indices}"
         )
     return tuple(sorted(verdicts, key=lambda verdict: verdict.claim_index))
+
+
+def self_judged(
+    rows: Sequence[Mapping[str, object]], model: str
+) -> list[str]:
+    """Question ids whose recorded generator is the judge model.
+
+    A model may not score an answer it produced: self-preference bias
+    inflates agreement, and the D15 sample was judged this way for sixteen
+    of twenty rows before the rule was enforced in code. The caller treats
+    a non-empty result as a hard stop, not a skip, because dropping a row
+    shrinks the sample the same way a missing verdict does.
+    """
+    return [
+        str(row["q_id"])
+        for row in rows
+        if str(row.get("model", "")) == model
+    ]
 
 
 def judge_answer(

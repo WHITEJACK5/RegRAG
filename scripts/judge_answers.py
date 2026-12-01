@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT))
 
 from dotenv import load_dotenv
 
-from regrag.eval.judge import judge_answer
+from regrag.eval.judge import judge_answer, self_judged
 from regrag.eval.labels import Sample, check_labels
 from regrag.generate.client import MODEL_NAME, make_client
 from regrag.generate.schema import Claim
@@ -75,6 +75,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--transport", choices=("schema", "text"), default="schema"
     )
+    parser.add_argument(
+        "--q-id",
+        action="append",
+        default=None,
+        help="judge only these q_ids (repeatable)",
+    )
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--sleep", type=float, default=0.0)
     args = parser.parse_args(argv)
@@ -116,8 +122,22 @@ def main(argv: list[str] | None = None) -> int:
         if str(row["q_id"]) not in done
         and str(row["q_id"]) not in sample.refused
     ]
+    if args.q_id:
+        wanted = {str(q_id) for q_id in args.q_id}
+        unknown = wanted - {str(row["q_id"]) for row in sample.answers}
+        if unknown:
+            raise SystemExit(
+                "unknown q_id(s): " + ", ".join(sorted(unknown))
+            )
+        pending = [row for row in pending if str(row["q_id"]) in wanted]
     if args.limit is not None:
         pending = pending[: args.limit]
+    clashes = self_judged(pending, args.model)
+    if clashes:
+        raise SystemExit(
+            f"refusing to self-judge {len(clashes)} row(s) with "
+            f"{args.model}: " + ", ".join(clashes)
+        )
     answerable = len(sample.answers) - len(sample.refused)
     judged_before = sum(
         1

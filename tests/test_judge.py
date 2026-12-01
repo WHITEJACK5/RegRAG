@@ -11,6 +11,7 @@ from regrag.eval.judge import (
     build_judge_prompt,
     check_coverage,
     judge_answer,
+    self_judged,
 )
 from regrag.generate.client import MODEL_NAME
 from regrag.generate.schema import Claim, Citation, SchemaError, api_schema
@@ -214,3 +215,14 @@ def test_judge_answer_fails_on_incomplete_coverage():
     client = FakeClient(verdicts_payload("supported"))
     with pytest.raises(JudgeError, match="expected one verdict"):
         judge_answer(client, QUESTION, [make_claim(), make_claim()])
+
+
+def test_self_judged_flags_only_rows_from_the_same_model():
+    rows = [
+        {"q_id": "G001", "model": "gemini-3.6-flash"},
+        {"q_id": "G002", "model": "gemini-3.8-flash"},
+        {"q_id": "G003"},
+    ]
+    assert self_judged(rows, "gemini-3.6-flash") == ["G001"]
+    assert self_judged(rows, "gemini-3.8-flash") == ["G002"]
+    assert self_judged(rows, "gemini-3.7-flash") == []
