@@ -1,8 +1,9 @@
 """Judge the hand-labelled D15 sample, resumably.
 
 Refuses to call the model until every claim in the sample has a hand label,
-so the blind ordering is enforced by the tool. One judge call per answer;
-one JSON line per judged answer.
+so the blind ordering is enforced by the tool, and refuses to let a model
+judge an answer it generated. One judge call per answer; one JSON line per
+judged answer, into judge_v2.jsonl.
 """
 from __future__ import annotations
 
@@ -25,7 +26,7 @@ from regrag.generate.schema import Claim
 BATCH = ROOT / "data" / "eval" / "batch_answers_v1.jsonl"
 LABELS = ROOT / "data" / "eval" / "labels_v1.jsonl"
 SAMPLE = ROOT / "data" / "eval" / "label_sample_v1.json"
-OUT = ROOT / "data" / "eval" / "judge_v1.jsonl"
+OUT = ROOT / "data" / "eval" / "judge_v2.jsonl"
 
 
 def display(path: Path) -> str:

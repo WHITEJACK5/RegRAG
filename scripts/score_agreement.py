@@ -1,7 +1,7 @@
 """Score the D15 sample: hand labels against judge verdicts.
 
 Writes Cohen's kappa, raw agreement, the 3x3 confusion matrix, and the
-marginals to data/eval/agreement_v1.json. The sample metadata is read so
+marginals to data/eval/agreement_v2.json. The sample metadata is read so
 refusals are reported, not silently dropped.
 """
 from __future__ import annotations
@@ -18,9 +18,9 @@ from regrag.eval.agreement import AgreementError, agreement_report
 from regrag.eval.labels import LABELS
 
 LABEL_ROWS = ROOT / "data" / "eval" / "labels_v1.jsonl"
-JUDGE_ROWS = ROOT / "data" / "eval" / "judge_v1.jsonl"
+JUDGE_ROWS = ROOT / "data" / "eval" / "judge_v2.jsonl"
 SAMPLE = ROOT / "data" / "eval" / "label_sample_v1.json"
-OUT = ROOT / "data" / "eval" / "agreement_v1.json"
+OUT = ROOT / "data" / "eval" / "agreement_v2.json"
 
 
 def display(path: Path) -> str:

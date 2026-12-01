@@ -46,11 +46,11 @@ precisely the failure this instrument exists to detect.
 
 ## Labels
 
-| label | meaning |
-|---|---|
-| `supported` | every material element - number, scope, condition, actor, direction, attribution - is entailed by the cited quotes. Paraphrase is fine. |
-| `partial` | the core is entailed, but a material element is missing or overstated: a limiting condition is dropped, the scope is widened, an exception is omitted, or a number or attribution is loosened. |
-| `unsupported` | the quotes do not entail the claim, contradict it, or the claim asserts a fact absent from them. |
+| label         | meaning                                                                                                                                                                                        |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `supported`   | every material element - number, scope, condition, actor, direction, attribution - is entailed by the cited quotes. Paraphrase is fine.                                                        |
+| `partial`     | the core is entailed, but a material element is missing or overstated: a limiting condition is dropped, the scope is widened, an exception is omitted, or a number or attribution is loosened. |
+| `unsupported` | the quotes do not entail the claim, contradict it, or the claim asserts a fact absent from them.                                                                                               |
 
 Boundary rules:
 
@@ -130,7 +130,7 @@ it never reads judge output. Labels go to data/eval/labels_v1.jsonl.
 4. Run the judge on the same 20 answers into data/eval/judge_v1.jsonl. The
 runner refuses to start until every claim in the sample has a hand label,
 so the ordering is enforced by the tool rather than by memory.
-5. Compute agreement into data/eval/agreement_v1.json.
+5. Compute agreement into data/eval/agreement_v2.json.
 If a sampled answer is a refusal it has no claims: record it, exclude it from
 claim-level agreement, and report the count. Do not substitute a later row;
 the sample stays fixed.
@@ -165,3 +165,4 @@ Out of scope
 - retrieval quality: D18;
 - quote attribution, whether the quote appears on the page: D14 validator;
 - whether a cited document is withdrawn: D14 status label.
+```

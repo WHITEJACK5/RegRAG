@@ -817,6 +817,10 @@ refusal carrying claims) are the part that holds without a model.
 
 The API window closed with four 503s between 12:00 and 13:00: 3.7 on schema,
 3.8 on schema and on text, then 3.8 on a single-row probe. No quota was spent.
-The sixteen remaining judge rows carry to 2 Dec. Today lands eight commits
-against a target of nine; the missing commit is this blocker, recorded here
-rather than manufactured.
+The sixteen remaining judge rows carry to 2 Dec.
+
+The day lands nine commits against a target of nine. The ninth is not filler:
+it repoints the judge runner and the agreement scorer at judge_v2.jsonl and
+agreement_v2.json, because their defaults still named the self-judged v1
+files, and a default is what a tired run actually uses. The 503s moved
+sixteen rows, not the commit count.
