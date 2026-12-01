@@ -31,6 +31,7 @@ from regrag.generate.render import render_answer
 from regrag.generate.repair import build_repair_prompt
 from regrag.generate.schema import Answer
 from regrag.retrieve.retriever import Retrieval
+from regrag.safety.pii import redact
 from regrag.validate.pages import build_page_index
 from regrag.validate.validator import ValidationReport, validate_answer
 
@@ -91,8 +92,12 @@ def answer_question(
     top_n: int = 6,
     source_status: Mapping[str, str] | None = None,
 ) -> RagResult:
-    """Retrieve once, generate, validate, repair once, or refuse."""
-    query = question.strip()
+    """Retrieve once, generate, validate, repair once, or refuse.
+
+    The question is redacted before retrieval; the result carries only the
+    redacted form, so no caller can log the original identifiers.
+    """
+    query = redact(question.strip())
     if not query:
         raise ValueError("question is empty")
 

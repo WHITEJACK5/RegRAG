@@ -415,3 +415,46 @@ def test_pipeline_surfaces_withdrawn_status_in_prompt_and_render():
     assert 'source_status="withdrawn"' in result.prompt.user
     assert "(source withdrawn)" in result.rendered
     assert result.source_status == {"doc": "withdrawn"}
+
+
+
+def test_question_is_redacted_before_retrieval():
+    client = FakeClient(json.dumps(payload()))
+    retriever = FakeRetriever()
+    result = answer_question(
+        "My PAN is ABCDE1234F and my email is ravi@example.com. "
+        "What is the cooling-off period?",
+        retriever=retriever,
+        client=client,
+        block_map=BLOCKS,
+    )
+    sent = retriever.calls[0][0]
+    assert "ABCDE1234F" not in sent
+    assert "ravi@example.com" not in sent
+    assert "<PAN>" in sent
+    assert "<EMAIL>" in sent
+    assert result.question == sent
+
+
+def test_redaction_never_touches_retrieved_text():
+    chunks = [{**CHUNKS[0], "text": "PAN ABCDE1234F is on file."}]
+    blocks = {"b1": {**BLOCKS["b1"], "text": "PAN ABCDE1234F is on file."}}
+    answer = {
+        "claims": [
+            {
+                "text": "The PAN is on file.",
+                "citations": [
+                    {
+                        "doc_id": "doc",
+                        "page": 1,
+                        "quote": "PAN ABCDE1234F is on file.",
+                    }
+                ],
+            }
+        ],
+        "refuse": False,
+        "reason": "",
+    }
+    result, _ = run_with(chunks, blocks, json.dumps(answer))
+    assert "ABCDE1234F" in result.prompt.user
+    assert result.validation.ok
