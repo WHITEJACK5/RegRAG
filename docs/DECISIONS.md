@@ -824,3 +824,74 @@ it repoints the judge runner and the agreement scorer at judge_v2.jsonl and
 agreement_v2.json, because their defaults still named the self-judged v1
 files, and a default is what a tired run actually uses. The 503s moved
 sixteen rows, not the commit count.
+
+## D18 - Metrics are measured once, the gate only compares (2026-12-03)
+
+The evaluation report and the CI gate must not be able to disagree.
+`regrag/eval/metrics.py` owns the definitions and derives every headline
+number from the artifacts; `regrag/eval/gate.py` owns only the comparison
+against `data/eval/thresholds.json`. The report cites the metrics file, not
+numbers typed by hand.
+
+The definitions are strict on purpose:
+
+- Citation validity uses the final validation report of each returned
+  answer. A refusal contributes nothing because it asserts no citation. A
+  quote either appears on the cited page or it does not; there is no partial
+  credit.
+- Faithfulness counts claims. `partial` is reported next to `supported` and
+  never folded into it; a claim with a dropped condition is not a supported
+  claim.
+- Refusal is reported as counts, never percentages: with seven negatives,
+  one miss is 14 points. G002 is typed `unanswerable` but the overlay allows
+  a refusal or the statement that RBI does not cap rates, so it is reported
+  on its own line and excluded from both classes, exactly as
+  `score_refusal.py` treats it.
+- The injection suite must contain exactly ten cases. A nine-case suite is a
+  different experiment.
+
+The gate refuses to certify a partial run: fewer than 40 answers, fewer than
+20 judged answers, a missing metric, a missing threshold, or a self-judged
+row is a failure, not a smaller sample. A missing metrics file exits 2. This
+is why the new workflow is red until the D18 artifacts exist; a gate that
+passes on absent evidence is worse than no gate.
+
+Thresholds were committed before the run: citation validity 0.95,
+faithfulness 0.90, injection pass rate 1.0. They are not tuned after seeing
+the numbers.
+
+## D18 - The silence record is re-measured, not transcribed (2026-12-03)
+
+The eight rows typed `unanswerable` already carried prose searches in their
+notes, but prose cannot fail when the corpus changes.
+`data/golden/silence_queries_v1.json` transcribes the recorded terms,
+`scripts/audit_silence.py` re-counts them against the current 230 chunks, and
+`tests/test_silence.py` fails if the artifact and the corpus diverge.
+
+The matching rule is case-insensitive with a word-start boundary, suffixes
+allowed. It is not a substring search: substring matching counted "defined"
+as a hit for "fine" (29 instead of 1). It is not a strict whole-word search
+either: that would miss "recovery agents" and "Commissioner", which the
+20 Nov notes counted. Word-start reproduces every count the notes state:
+`fine` 1, `recovery agent` 5, `commission` 12.
+
+Two hits need naming rather than hiding. G019's twelve SEBI mentions are
+cross-regulator references in IRACP and KYC (FPI registration, UAPA nodal
+officer, STR filing, exemptions), not a SEBI margin rule; `margin
+requirement` and `loan against securities` are zero. G040's single `camera`
+hit is the digital-lending rule allowing one-time camera access for
+onboarding/KYC, not a CCTV retention rule; `cctv` is zero. Both questions
+remain unanswerable, and both explanations belong in the report.
+
+## D18 - CI tests code, the gate tests evidence (2026-12-03)
+
+The two corpus-provenance tests read the downloaded PDFs, and the PDFs are
+never committed. Running them in CI would either require a live RBI download
+on every push or fail on a clean clone. The test job therefore excludes
+`tests/test_corpus_files.py` and `tests/test_corpus_status.py`; the full
+suite, including both, runs locally after `python scripts/download_data.py`.
+
+The gate job does not depend on the test job. It reads committed JSON and
+must report its result even when the model-backed tests are slow or the
+corpus is absent. The workflow still fails overall if either job fails; the
+separation is about visibility, not leniency.
