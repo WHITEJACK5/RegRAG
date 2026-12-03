@@ -127,7 +127,7 @@ interesting.
 3. Hand-label those 20 answers claim by claim, blind.
 scripts/make_labels.py writes the template from the batch answers only;
 it never reads judge output. Labels go to data/eval/labels_v1.jsonl.
-4. Run the judge on the same 20 answers into data/eval/judge_v1.jsonl. The
+4. Run the judge on the same 20 answers into data/eval/judge_v2.jsonl. The
 runner refuses to start until every claim in the sample has a hand label,
 so the ordering is enforced by the tool rather than by memory.
 5. Compute agreement into data/eval/agreement_v2.json.
@@ -148,10 +148,12 @@ near zero. Both numbers are reported, always.
 No pass threshold is set in advance. The number is reported with its
 confusion matrix and interpreted in the decision log.
 Threats to validity
-- Self-preference: as configured, judge and generator are both
-gemini-3.6-flash. A model grading its own family is a known bias; a
-cross-model judge is future work. If the judge runs on another model,
-record which one with the results.
+- Independence: a model may not judge an answer it generated.
+  `scripts/judge_answers.py` refuses such a row by q_id. The split is
+  gemini-3.8-flash for the sixteen answers 3.6 wrote, and gemini-3.6-flash
+  for the four 3.8 wrote (G021-G024). Per-row models are recorded in
+  judge_v2.jsonl. This removes self-judging; it does not make either model
+  unbiased.
 - One annotator, no adjudication. The hand labels are the reference, not
 ground truth.
 - n = 20 answers. Kappa intervals will be wide; do not over-read.
