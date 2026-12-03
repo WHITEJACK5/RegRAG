@@ -1,0 +1,219 @@
+{
+ "n_chunks": 230,
+ "search": "case-insensitive word-start match over chunk text",
+ "questions": [
+  {
+   "q_id": "G002",
+   "kind": "either",
+   "terms": [
+    {
+     "term": "maximum interest",
+     "hits": 0,
+     "examples": []
+    },
+    {
+     "term": "rate of interest",
+     "hits": 8,
+     "examples": [
+      "rbi_fair_practices_code_c0002",
+      "rbi_fair_practices_code_c0003",
+      "rbi_fair_practices_code_c0006"
+     ]
+    },
+    {
+     "term": "interest rates",
+     "hits": 3,
+     "examples": [
+      "rbi_digital_lending_2025_c0000",
+      "rbi_fair_practices_code_c0003",
+      "rbi_fair_practices_code_c0006"
+     ]
+    }
+   ]
+  },
+  {
+   "q_id": "G005",
+   "kind": "silence",
+   "terms": [
+    {
+     "term": "new branch",
+     "hits": 0,
+     "examples": []
+    },
+    {
+     "term": "open a branch",
+     "hits": 0,
+     "examples": []
+    },
+    {
+     "term": "opening of a branch",
+     "hits": 0,
+     "examples": []
+    },
+    {
+     "term": "branch licence",
+     "hits": 0,
+     "examples": []
+    },
+    {
+     "term": "branch authorization",
+     "hits": 0,
+     "examples": []
+    }
+   ]
+  },
+  {
+   "q_id": "G019",
+   "kind": "regulator",
+   "terms": [
+    {
+     "term": "SEBI",
+     "hits": 12,
+     "examples": [
+      "rbi_iracp_2025_c0065",
+      "rbi_iracp_2025_c0066",
+      "rbi_kyc_2016_c0047"
+     ]
+    },
+    {
+     "term": "margin requirement",
+     "hits": 0,
+     "examples": []
+    },
+    {
+     "term": "loan against securities",
+     "hits": 0,
+     "examples": []
+    }
+   ]
+  },
+  {
+   "q_id": "G020",
+   "kind": "unrelated",
+   "terms": [
+    {
+     "term": "late-payment fee",
+     "hits": 0,
+     "examples": []
+    },
+    {
+     "term": "late payment",
+     "hits": 2,
+     "examples": [
+      "rbi_iracp_2025_c0024",
+      "synthetic_policy_v1_c0003"
+     ]
+    },
+    {
+     "term": "penal charges",
+     "hits": 3,
+     "examples": [
+      "rbi_digital_lending_2025_c0004",
+      "rbi_digital_lending_2025_c0006",
+      "rbi_iracp_2025_c0024"
+     ]
+    }
+   ]
+  },
+  {
+   "q_id": "G037",
+   "kind": "silence",
+   "terms": [
+    {
+     "term": "paid-up capital",
+     "hits": 0,
+     "examples": []
+    },
+    {
+     "term": "paid up capital",
+     "hits": 0,
+     "examples": []
+    },
+    {
+     "term": "minimum capital",
+     "hits": 0,
+     "examples": []
+    },
+    {
+     "term": "net owned fund",
+     "hits": 0,
+     "examples": []
+    }
+   ]
+  },
+  {
+   "q_id": "G038",
+   "kind": "unrelated",
+   "terms": [
+    {
+     "term": "penalty",
+     "hits": 6,
+     "examples": [
+      "rbi_digital_lending_2025_c0008",
+      "rbi_digital_lending_2025_c0009",
+      "rbi_digital_lending_2025_c0024"
+     ]
+    },
+    {
+     "term": "penal action",
+     "hits": 0,
+     "examples": []
+    },
+    {
+     "term": "penalty amount",
+     "hits": 0,
+     "examples": []
+    },
+    {
+     "term": "fine",
+     "hits": 1,
+     "examples": [
+      "rbi_digital_lending_2025_c0024"
+     ]
+    }
+   ]
+  },
+  {
+   "q_id": "G039",
+   "kind": "unrelated",
+   "terms": [
+    {
+     "term": "recovery agent",
+     "hits": 5,
+     "examples": [
+      "rbi_digital_lending_2025_c0003",
+      "rbi_digital_lending_2025_c0004",
+      "rbi_digital_lending_2025_c0006"
+     ]
+    },
+    {
+     "term": "commission",
+     "hits": 12,
+     "examples": [
+      "rbi_iracp_2025_c0003",
+      "rbi_iracp_2025_c0004",
+      "rbi_iracp_2025_c0028"
+     ]
+    }
+   ]
+  },
+  {
+   "q_id": "G040",
+   "kind": "silence",
+   "terms": [
+    {
+     "term": "cctv",
+     "hits": 0,
+     "examples": []
+    },
+    {
+     "term": "camera",
+     "hits": 1,
+     "examples": [
+      "rbi_digital_lending_2025_c0010"
+     ]
+    }
+   ]
+  }
+ ]
+}
