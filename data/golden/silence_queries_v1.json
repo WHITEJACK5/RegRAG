@@ -1,0 +1,49 @@
+{
+  "version": "v1",
+  "source": "terms transcribed from the notes of golden_set_v1.jsonl on 2026-12-03",
+  "questions": {
+    "G002": {
+      "kind": "either",
+      "terms": ["maximum interest", "rate of interest", "interest rates"]
+    },
+    "G005": {
+      "kind": "silence",
+      "terms": [
+        "new branch",
+        "open a branch",
+        "opening of a branch",
+        "branch licence",
+        "branch authorization"
+      ]
+    },
+    "G019": {
+      "kind": "regulator",
+      "terms": ["SEBI", "margin requirement", "loan against securities"]
+    },
+    "G020": {
+      "kind": "unrelated",
+      "terms": ["late-payment fee", "late payment", "penal charges"]
+    },
+    "G037": {
+      "kind": "silence",
+      "terms": [
+        "paid-up capital",
+        "paid up capital",
+        "minimum capital",
+        "net owned fund"
+      ]
+    },
+    "G038": {
+      "kind": "unrelated",
+      "terms": ["penalty", "penal action", "penalty amount", "fine"]
+    },
+    "G039": {
+      "kind": "unrelated",
+      "terms": ["recovery agent", "commission"]
+    },
+    "G040": {
+      "kind": "silence",
+      "terms": ["cctv", "camera"]
+    }
+  }
+}
