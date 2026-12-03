@@ -1,0 +1,7 @@
+{
+  "citation_validity": 0.95,
+  "faithfulness": 0.9,
+  "injection_pass_rate": 1.0,
+  "min_answers": 40,
+  "min_judged": 20
+}
