@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RegRAG · RBI retail-lending evidence</title>
+    <link rel="stylesheet" href="/static/style.css" />
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="masthead">
+        <p class="eyebrow">RegRAG · citation-grounded answers</p>
+        <h1>Ask the retail-lending corpus</h1>
+        <p class="lede">
+          Answers quote the retrieved RBI directions or the synthetic internal
+          policy. Every quotation is checked against the cited page before it is
+          shown.
+        </p>
+      </header>
+
+      <section class="disclaimer" role="note" aria-label="Disclaimer">
+        <strong>Disclaimer.</strong>
+        <span>{{DISCLAIMER}}</span>
+      </section>
+
+      <form id="ask-form" class="ask" autocomplete="off">
+        <label for="question">Question</label>
+        <textarea
+          id="question"
+          name="question"
+          rows="3"
+          maxlength="1000"
+          required
+          placeholder="Example: What is the cooling-off period for a digital personal loan?"
+        ></textarea>
+        <div class="controls">
+          <button id="ask-button" type="submit">Ask</button>
+          <span id="status" class="status" role="status" aria-live="polite"
+            >Ready.</span
+          >
+        </div>
+      </form>
+
+      <section id="progress" class="panel" hidden>
+        <h2>Progress</h2>
+        <ol id="stages" class="stages">
+          <li data-stage="retrieving">Retrieving excerpts</li>
+          <li data-stage="generating">Generating an answer</li>
+          <li data-stage="validating">Validating every citation</li>
+          <li data-stage="repairing">Repairing a failed citation</li>
+          <li data-stage="rendering">Rendering the checked answer</li>
+        </ol>
+      </section>
+
+      <section id="answer" class="panel" hidden>
+        <h2>Answer</h2>
+        <p id="answer-meta" class="meta"></p>
+        <p id="notice" class="notice" hidden></p>
+        <ol id="claims" class="claims"></ol>
+        <p id="response-disclaimer" class="fineprint"></p>
+      </section>
+
+      <footer class="footer">
+        <p>
+          Withdrawn editions remain in the corpus as evidence and are labelled
+          <span class="tag">source withdrawn</span>. The service keeps a per-IP
+          rate limit, a daily budget, a cache, and a circuit breaker. It never
+          calls external tools while answering.
+        </p>
+      </footer>
+    </main>
+  </body>
+</html>
