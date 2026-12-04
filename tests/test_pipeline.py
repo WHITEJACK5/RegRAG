@@ -458,3 +458,38 @@ def test_redaction_never_touches_retrieved_text():
     result, _ = run_with(chunks, blocks, json.dumps(answer))
     assert "ABCDE1234F" in result.prompt.user
     assert result.validation.ok
+
+def test_stage_callback_reports_the_happy_path():
+    stages = []
+    run(on_stage=stages.append)
+    assert stages == [
+        "retrieving",
+        "generating",
+        "validating",
+        "rendering",
+    ]
+
+
+def test_stage_callback_reports_the_repair_path():
+    stages = []
+    run_script(
+        json.dumps(bad_payload()),
+        json.dumps(payload()),
+        on_stage=stages.append,
+    )
+    assert stages == [
+        "retrieving",
+        "generating",
+        "validating",
+        "repairing",
+        "validating",
+        "rendering",
+    ]
+
+
+def test_stage_callback_errors_do_not_break_answering():
+    def boom(stage):
+        raise RuntimeError("the browser went away")
+
+    result, _ = run(on_stage=boom)
+    assert result.answer.refuse is False

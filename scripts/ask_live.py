@@ -58,7 +58,7 @@ def main() -> int:
     payload = {
         "model": result.model,
         "q_id": row["q_id"] if is_golden else None,
-        "question": question,
+        "question": result.question,
         "load_seconds": round(retriever.load_seconds, 3),
         "gold_chunks": row["gold_chunks"] if is_golden else [],
         "source_status": source_status,
@@ -114,7 +114,7 @@ def main() -> int:
         encoding="utf-8",
     )
 
-    print(f"question: {question}")
+    print(f"question: {result.question}")
     print("retrieved:")
     for chunk in result.retrieval.chunks:
         print(f"  {chunk['chunk_id']}  pages={chunk['pages']}")

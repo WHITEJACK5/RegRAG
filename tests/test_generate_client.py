@@ -78,6 +78,7 @@ def test_generate_answer_sends_the_contract():
     assert call["model"] == MODEL_NAME
     assert call["contents"] == PROMPT.user
     assert call["config"]["system_instruction"] == PROMPT.system
+    assert "tools" not in call["config"]
     assert call["config"]["response_mime_type"] == "application/json"
     assert call["config"]["response_schema"] == api_schema(Answer)
     assert "additionalProperties" not in call["config"]["response_schema"]

@@ -24,6 +24,7 @@ from dataclasses import dataclass
 from typing import Any, Generic, Protocol, TypeVar
 
 from google import genai
+from google.genai import types
 from pydantic import BaseModel, ValidationError
 
 from regrag.generate.prompt import Prompt
@@ -68,10 +69,28 @@ class StructuredGeneration(Generic[SchemaT]):
     usage: dict[str, int]
 
 
-def make_client() -> genai.Client:
+def make_client(
+    *,
+    timeout_ms: int | None = None,
+    attempts: int | None = None,
+) -> genai.Client:
+    """One client; optional per-call HTTP timeout and retry budget.
+
+    The SDK default retries a 503 for about ten minutes. A web request cannot
+    wait that long, so D19 passes a timeout and attempts=1. Callers that pass
+    neither keep the old behaviour exactly.
+    """
     if not (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")):
         raise RuntimeError("GEMINI_API_KEY is not set; load .env before calling")
-    return genai.Client()
+    if timeout_ms is None and attempts is None:
+        return genai.Client()
+    retry = (
+        types.HttpRetryOptions(attempts=attempts)
+        if attempts is not None
+        else None
+    )
+    options = types.HttpOptions(timeout=timeout_ms, retry_options=retry)
+    return genai.Client(http_options=options)
 
 
 def _usage(response: Any) -> dict[str, int]:
