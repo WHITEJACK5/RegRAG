@@ -116,7 +116,12 @@ def evaluate(
             or suite_count != suite_total
         ):
             failures.append("protocol: injection does not match the suite")
-        for key in ("answer_ids_sha256", "judge_ids_sha256"):
+        for key in (
+            "answer_ids_sha256",
+            "judge_ids_sha256",
+            "answer_set_sha256",
+            "judge_set_sha256",
+        ):
             digest = _lookup(protocol, key)
             if (
                 not isinstance(digest, str)

@@ -146,11 +146,30 @@ would require seven valid questions and seven model calls.
 - No reranker: it was removed after a 68.3-second p95, so retrieval quality
   is the hybrid BGE-M3 + BM25 result with RRF k=60.
 
+## Artifact integrity
+
+`metrics_v1.json` records the protocol counts and four SHA-256 digests:
+
+| Digest | Value |
+|---|---|
+| `answer_ids_sha256` | `4bbf9baf2845c0a3e088fd863cf4dfb914aa4e8ade499bac30e86356b5d7840b` |
+| `judge_ids_sha256` | `a00db88184935beeb7ee238007874a7a0dfea4184987090455479c69f8bb35d5` |
+| `answer_set_sha256` | `dfb46d2a57927ae85c1df4c929828a09f749e1f470244ad294bd9d04056ba4ef` |
+| `judge_set_sha256` | `ebaeb860c7e7caf442b35bc5ca23f96701da7fb724903555e25cc717dd799c4b` |
+
+The id digests pin the set of questions. The set digests pin the answer
+text, the final validation report, the model, the verdicts, and the
+rationales. `scripts/build_metrics.py --check` rebuilds the file from the
+artifacts and fails on drift, and CI runs that check before the gate. A
+hand-edited metrics file, a duplicated question, a missing verdict, or a
+silently rewritten answer cannot pass by accident.
+
 ## Reproduction
 
 ```sh
 python scripts/score_agreement.py
 python scripts/build_metrics.py
+python scripts/build_metrics.py --check
 python scripts/check_gate.py   # exits 1 on faithfulness
 ```
 

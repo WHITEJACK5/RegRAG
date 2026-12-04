@@ -25,6 +25,8 @@ def metrics():
             "injection": 10,
             "answer_ids_sha256": "a" * 64,
             "judge_ids_sha256": "b" * 64,
+            "answer_set_sha256": "c" * 64,
+            "judge_set_sha256": "d" * 64,
         },
     }
 
@@ -108,6 +110,13 @@ def test_protocol_digest_must_be_a_sha256():
     data["protocol"]["judge_ids_sha256"] = "not-a-digest"
     failures = evaluate(data, THRESHOLDS)
     assert any("judge_ids_sha256" in failure for failure in failures)
+
+
+def test_answer_content_digest_must_be_a_sha256():
+    data = metrics()
+    data["protocol"]["answer_set_sha256"] = "not-a-digest"
+    failures = evaluate(data, THRESHOLDS)
+    assert any("answer_set_sha256" in failure for failure in failures)
 
 
 def test_missing_protocol_fails():

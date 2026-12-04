@@ -18,6 +18,7 @@ Definitions are fixed here:
 from __future__ import annotations
 
 import hashlib
+import json
 from typing import Collection, Mapping, Sequence
 
 
@@ -194,6 +195,59 @@ def _ids_digest(index: Mapping[str, object]) -> str:
     return hashlib.sha256(body.encode("utf-8")).hexdigest()
 
 
+def _json_digest(value: object) -> str:
+    body = json.dumps(
+        value,
+        sort_keys=True,
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )
+    return hashlib.sha256(body.encode("utf-8")).hexdigest()
+
+
+def _answer_digest(index: Mapping[str, Mapping[str, object]]) -> str:
+    """Pin the answer text and its final validation, not just the ids."""
+    rows = [
+        {
+            "q_id": q_id,
+            "model": canonical_model(index[q_id].get("model")),
+            "answer": index[q_id].get("answer"),
+            "validation": index[q_id].get("validation"),
+        }
+        for q_id in sorted(index)
+    ]
+    return _json_digest(rows)
+
+
+def _judge_digest(index: Mapping[str, Mapping[str, object]]) -> str:
+    """Pin each verdict and rationale, independent of row order."""
+    rows = []
+    for q_id in sorted(index):
+        verdicts = index[q_id].get("verdicts")
+        if not isinstance(verdicts, list):
+            raise ValueError(f"{q_id} has no verdicts list")
+        normalised = sorted(
+            (
+                {
+                    "claim_index": verdict.get("claim_index"),
+                    "label": verdict.get("label"),
+                    "rationale": verdict.get("rationale", ""),
+                }
+                for verdict in verdicts
+                if isinstance(verdict, Mapping)
+            ),
+            key=lambda verdict: verdict["claim_index"],
+        )
+        rows.append(
+            {
+                "q_id": q_id,
+                "model": canonical_model(index[q_id].get("model")),
+                "verdicts": normalised,
+            }
+        )
+    return _json_digest(rows)
+
+
 def independence_conflicts(
     judge_rows: Sequence[Mapping[str, object]],
     batch_rows: Sequence[Mapping[str, object]],
@@ -237,5 +291,7 @@ def summarize(
             "injection": len(injection_rows),
             "answer_ids_sha256": _ids_digest(batch_index),
             "judge_ids_sha256": _ids_digest(judge_index),
+            "answer_set_sha256": _answer_digest(batch_index),
+            "judge_set_sha256": _judge_digest(judge_index),
         },
     }
