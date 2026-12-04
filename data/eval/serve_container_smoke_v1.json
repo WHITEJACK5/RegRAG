@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-04",
+  "image": "regrag:day19",
+  "image_size_bytes": 506467178,
+  "port": "8018:8000",
+  "hf_cache_mount": "~/.cache/huggingface -> /models/huggingface",
+  "healthz": {
+    "status": "ok",
+    "disclaimer": "This is an AI-generated research aid, not legal or compliance advice. Every claim quotes the cited source; verify the quotation and the source's current status before relying on it.",
+    "model": "gemini-3.6-flash",
+    "breaker": "closed",
+    "cache_entries": 0,
+    "budget_remaining": 50
+  },
+  "root": {
+    "status": 200,
+    "markers": ["RegRAG", "style.css", "app.js", "Disclaimer"]
+  },
+  "security_headers": {
+    "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+    "x-content-type-options": "nosniff",
+    "x-frame-options": "DENY",
+    "referrer-policy": "no-referrer"
+  },
+  "invalid_request": {
+    "status": 422,
+    "code": "invalid_request",
+    "message": "question must be between 1 and 1000 characters and not blank",
+    "disclaimer_present": true
+  },
+  "rate_limit_tested": false,
+  "rate_limit_note": "Invalid bodies are rejected by request validation before the limiter; exercising 429 would require seven valid questions and model calls. The limiter is covered by tests/test_limits.py and the app tests.",
+  "startup_note": "BGE-M3 loaded from the mounted cache; no preload was baked into the image (PRELOAD_MODEL=0)."
+}

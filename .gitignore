@@ -21,3 +21,10 @@ __pycache__/
 # OS noise
 .DS_Store
 Thumbs.db
+
+# D19 local run logs and transient smoke output
+uvicorn-smoke.*
+sse-smoke.txt
+sse-body.json
+docker-build*.log
+docker-build.pid

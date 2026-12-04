@@ -46,7 +46,39 @@ are re-judged — the rest blocked by four 503s on 1 Dec.
 - Corpus so far: 4 verified RBI documents + the synthetic internal policy
   `data/synthetic_policy_v1.md` (design notes in `docs/CORPUS.md`).
 
-## Known limitations (parser v2)
+## Serving the answer (D19)
+
+`app.py` exposes the pipeline over HTTP: one static page, `POST /ask` for a
+JSON answer, `POST /ask/stream` for SSE stage events followed by the same
+validated payload, and `GET /healthz` for process state. There are no tools
+and no agent loop in the answer path; the only model call is the pipeline's
+structured generation, plus at most one repair.
+
+The stream never carries unvalidated text. Stages are `retrieving`,
+`generating`, `validating`, `repairing`, `validating`, `rendering`; the final
+event is emitted only after the validated answer exists. The page writes
+every field with `textContent`, and the app sends a strict CSP with no inline
+script or style.
+
+Guardrails are per process: six requests per minute per IP, a daily budget of
+50 answers, a TTL cache keyed by the redacted question, model and corpus
+fingerprint, and a circuit breaker that opens after three provider failures
+for 120 seconds. The SDK client has a 120-second timeout and no retries; the
+request deadline is 180 seconds. A schema failure is a `502`, not an outage,
+and does not trip the breaker. Every success, refusal, `429`, `502`, `503`
+and `504` payload carries the disclaimer.
+
+The image is CPU-only: the Dockerfile installs the CPU `torch` wheel before
+`requirements.txt`, because `sentence-transformers` would otherwise resolve
+the default CUDA wheel and add several GB for a service that never uses a
+GPU. BGE-M3 is mounted from the host cache by default; `PRELOAD_MODEL=1`
+bakes it in instead.
+
+```sh
+docker build -t regrag:day19 .
+docker run --rm -p 8018:8000 --env-file .env \
+  -v "$HOME/.cache/huggingface:/models/huggingface" regrag:day19
+```
 
 - Vertical margin-stamp letters ("With effect from...") interleaved inside
   words are not repaired (e.g. 'basWis', 'Directioans'); whole stamp lines

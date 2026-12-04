@@ -1,0 +1,46 @@
+{
+    "disclaimer":  "This is an AI-generated research aid, not legal or compliance advice. Every claim quotes the cited source; verify the quotation and the source\u0027s current status before relying on it.",
+    "question":  "What is the cooling-off period for a digital personal loan?",
+    "rendered":  "1. Under SahiCredit Finance\u0027s internal policy for digital personal loans (SC-PL digital channel), the cooling-off period is five calendar days from disbursal for loans of seven days\u0027 tenor or longer, during which the borrower may exit by paying the principal and proportionate APR without penalty.\n   - [synthetic_policy_v1 unpaginated] \"five calendar days from disbursal on loans of seven days\u0027 tenor or longer, during which the borrower may exit by paying principal and proportionate APR without penalty.\"\n2. Under the withdrawn 2025 RBI Digital Lending Directions, the cooling-off period was required to be determined by the Board of the RE as laid down in its loan policy, subject to not being less than one day.\n   - [rbi_digital_lending_2025 p.10] (source withdrawn) \"The cooling off period shall be determined by the Board of the RE as laid down in their loan policy, subject to the period so determined not being less than one day.\"",
+    "refused":  false,
+    "reason":  "",
+    "claims":  [
+                   {
+                       "text":  "Under SahiCredit Finance\u0027s internal policy for digital personal loans (SC-PL digital channel), the cooling-off period is five calendar days from disbursal for loans of seven days\u0027 tenor or longer, during which the borrower may exit by paying the principal and proportionate APR without penalty.",
+                       "citations":  [
+                                         {
+                                             "doc_id":  "synthetic_policy_v1",
+                                             "page":  0,
+                                             "quote":  "five calendar days from disbursal on loans of seven days\u0027 tenor or longer, during which the borrower may exit by paying principal and proportionate APR without penalty.",
+                                             "source_status":  "internal_synthetic"
+                                         }
+                                     ]
+                   },
+                   {
+                       "text":  "Under the withdrawn 2025 RBI Digital Lending Directions, the cooling-off period was required to be determined by the Board of the RE as laid down in its loan policy, subject to not being less than one day.",
+                       "citations":  [
+                                         {
+                                             "doc_id":  "rbi_digital_lending_2025",
+                                             "page":  10,
+                                             "quote":  "The cooling off period shall be determined by the Board of the RE as laid down in their loan policy, subject to the period so determined not being less than one day.",
+                                             "source_status":  "withdrawn"
+                                         }
+                                     ]
+                   }
+               ],
+    "citations":  2,
+    "model":  "gemini-3.6-flash",
+    "attempts":  1,
+    "repaired":  false,
+    "fallback":  false,
+    "timings":  {
+                    "retrieval_seconds":  2.2812,
+                    "prompt_seconds":  0.0057,
+                    "generation_seconds":  10.8384,
+                    "validation_seconds":  0.0009,
+                    "repair_prompt_seconds":  0.0,
+                    "render_seconds":  0.0001,
+                    "total_seconds":  13.1263
+                },
+    "cached":  false
+}

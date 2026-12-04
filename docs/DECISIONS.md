@@ -895,3 +895,80 @@ The gate job does not depend on the test job. It reads committed JSON and
 must report its result even when the model-backed tests are slow or the
 corpus is absent. The workflow still fails overall if either job fails; the
 separation is about visibility, not leniency.
+
+## D18 - The gate checks derivability, not just counts (2026-12-04)
+
+A count is not a set. Forty answer rows with two duplicate ids still count
+as forty, and twenty judge rows could score the same easy answer twice. The
+builder now rejects duplicate ids, requires the batch ids to equal the
+golden set exactly, requires the judge ids to equal the label sample
+exactly, and requires one verdict for every claim of every judged answer.
+`metrics_v1.json` records those protocol counts and a SHA-256 of each sorted
+id set.
+
+CI runs `python scripts/build_metrics.py --check` before the gate. It
+rebuilds the metrics from the committed artifacts and fails on any drift;
+the gate then compares the verified numbers to the frozen thresholds. This
+keeps the original split - the builder measures, the gate judges - while
+making a hand-edited or stale metrics file fail instead of passing.
+
+Judge-model equality is compared on the canonical model name, with any
+provider prefix removed and case folded. `models/gemini-3.6-flash` and
+`gemini-3.6-flash` are the same model for the independence rule.
+
+## D19 - One process serves the page and the API (2026-12-04)
+
+The demo is FastAPI plus one committed static page, served by the same
+process. The page needs no build step, no CDN, and no second origin:
+`static/index.html` is read from disk, and the browser gets HTML, CSS, and
+JS from the host that answers `/ask`. The UI uses `textContent`, never
+`innerHTML`, for model output; the CSP forbids inline and remote script, so
+a model that emits markup cannot turn it into page structure.
+
+One uvicorn worker, because the limiter, cache, breaker, and daily budget
+are process-local. A second worker would multiply the daily budget and split
+the breaker state, which is worse than a slower demo.
+
+## D19 - Stream stages, never unvalidated tokens (2026-12-04)
+
+The SSE endpoint emits stage names (`retrieving`, `generating`,
+`validating`, `repairing`, `validating`, `rendering`) and exactly one
+`final` event carrying the validated answer. It does not forward model
+tokens as they arrive. A token stream would show claims that the validator
+may later reject, repair, or replace; the page would then have to retract
+text the user already read. Stage progress is honest about waiting without
+asserting an answer that does not yet exist.
+
+A cache hit emits a `cache` stage instead of the pipeline stages. The page
+shows the same validated payload either way.
+
+## D19 - Every exit carries the disclaimer (2026-12-04)
+
+The disclaimer is a server-side constant appended to answers, refusals,
+429s, 502s, 503s, and 504s. The UI never composes legal text and never
+decides whether the disclaimer applies. Putting it in one place means a new
+error path cannot silently omit it.
+
+The same rule governs the error contract: a schema failure is a 502 and
+does not trip the breaker, because the provider answered and the answer was
+unusable; a timeout is a 504; repeated provider failures are a 503; an
+exhausted budget is a 503; a rate limit is a 429 with `Retry-After`.
+
+## D19 - Bounds are real bounds (2026-12-04)
+
+The service order is cache, breaker-state check, daily budget, breaker
+probe, then one bounded pipeline call. The cache key is
+`sha256(redacted question + model + corpus fingerprint)`; only validated
+successes are cached, so a failed or refused answer cannot be replayed as a
+success. The TTL is one hour.
+
+The Gemini client is built with `timeout_ms=120000` and `attempts=1`.
+`types.HttpOptions.timeout` is milliseconds, and `retry_options=None`
+disables the SDK's own retry loop, so the outer 180-second deadline is a
+real bound rather than a suggestion. The call runs in a small thread pool
+so a web request can stop waiting at its deadline even if the SDK call is
+still unwinding.
+
+Limits: six requests per minute per IP, fifty answers per day, a breaker
+that opens after three failures and probes once after 120 seconds.
+`X-Forwarded-For` is not trusted; the demo runs behind no proxy.
