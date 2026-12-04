@@ -1021,3 +1021,19 @@ places risks drift, so every number in both is copied from
 artifact, and the reproduction commands are listed. The architecture diagram
 exists twice: Mermaid in the README for diffable review, and a static SVG in
 `docs/` for viewers that do not render Mermaid.
+
+## D20 - CI actions are pinned to commits (2026-12-04)
+
+The workflow had `permissions: contents: read` but still referenced
+`actions/checkout@v4`, `actions/setup-python@v5`, and `actions/cache@v4` by
+tag. A tag is a movable pointer, so the code that runs in CI could change
+without a commit here. All five action steps now name the commit SHA, with the
+release tag in a trailing comment for readers. The pinned commits are the
+current v4/v5 tips at the freeze:
+
+- `actions/checkout` `11d5960a326750d5838078e36cf38b85af677262` (v4)
+- `actions/setup-python` `a26af69be951a213d495a4c3e4e4022e16d87065` (v5)
+- `actions/cache` `0057852bfaa89a56745cba8c7296529d2fc39830` (v4)
+
+Updating an action is now a deliberate commit that changes the SHA, not a
+silent tag move.
