@@ -153,7 +153,10 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 0
 
-    client = make_client()
+    # One HTTP attempt per row. This script is resumable, so a 503 should be
+    # retried by rerunning the command, not by tenacity holding the terminal
+    # for ten minutes. 300 s covers a slow judge call without hanging forever.
+    client = make_client(timeout_ms=300_000, attempts=1)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     total = len(pending)
     for position, row in enumerate(pending, start=1):
