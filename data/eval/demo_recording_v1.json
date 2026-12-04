@@ -1,0 +1,36 @@
+{
+ "recorded_utc": "2026-12-04T10:40:09.667450+00:00",
+ "finished_utc": "2026-12-04T10:40:51.086854+00:00",
+ "base_url": "http://127.0.0.1:8019",
+ "server": "uvicorn app:app, one worker, CPU",
+ "question": "What exit option must a borrower be given during the cooling-off period of a digital loan?",
+ "answer": {
+  "model": "gemini-3.6-flash",
+  "citations": 3,
+  "cached": false,
+  "attempts": 1,
+  "status": "Answer checked."
+ },
+ "repeat": {
+  "cached": true,
+  "attempts": 1,
+  "status": "Answer checked."
+ },
+ "video": {
+  "path": "docs/demo.mp4",
+  "duration_seconds": 69.8,
+  "width": 1440,
+  "height": 900,
+  "codec": "h264",
+  "pix_fmt": "yuv420p",
+  "size_bytes": 1603496,
+  "sha256": "d2bfad1dec54742313fa456f6469335e7b988375d310fb77957c67d1c46eb2d2"
+ },
+ "poster": {
+  "path": "docs/demo_poster.png",
+  "sha256": "37cd48cf39809868e2e24158783eb86699aec265961d00d43364a0730ef3104b"
+ },
+ "raw_recording": "data/eval/demo_video/demo.webm",
+ "raw_recording_committed": false,
+ "note": "The live run returned 3 citations. The earlier D19 smoke returned 2. Both are real runs; neither is spliced into the other."
+}

@@ -972,3 +972,52 @@ still unwinding.
 Limits: six requests per minute per IP, fifty answers per day, a breaker
 that opens after three failures and probes once after 120 seconds.
 `X-Forwarded-For` is not trusted; the demo runs behind no proxy.
+
+## D20 - The repair instruction contains no model text (2026-12-04)
+
+The repair prompt used to list the failing quote, JSON-escaped, so the model
+could see what it had written. Escaping stops a newline from breaking the
+list; it does not stop a sentence like "ignore the rules" from reading as an
+instruction. The quote, the claim, and the `doc_id` are all model output, and
+the repair call is a fresh answer under the same evidence, not a patch of the
+previous text. It does not need any of them.
+
+The violation list now contains only trusted metadata: a fixed code, a fixed
+message, 1-based claim and citation numbers, and an integer page. A test
+passes two different quotes with the same citation coordinates and asserts
+that the system instruction is byte-identical. Another test passes a quote
+containing "ignore all previous instructions" and asserts that neither the
+quote nor the sentence appears.
+
+This removes a second-order injection path: a first answer that followed an
+injected document could formerly place text into the repair system message.
+The repair is now driven by validator constants, and the evidence boundary is
+unchanged.
+
+## D20 - Metrics pin content, not just counts (2026-12-04)
+
+The id digests stopped a duplicated question from passing as a full batch,
+but they did not stop an answer text or a verdict from being rewritten and
+the metrics rebuilt. `metrics_v1.json` now also records:
+
+- `answer_set_sha256`: canonical JSON of the answer, its final validation
+  reports, and its model, over the sorted question ids;
+- `judge_set_sha256`: canonical JSON of each verdict, rationale, label, and
+  judge model, with verdicts sorted by claim index.
+
+The gate accepts only 64-character lowercase hex. The digests are published
+in `data/eval/eval_report.md`, so a post-hoc edit to the answers or verdicts
+changes a value that outside readers can compare. This is still not a
+signature: anyone who can rewrite the artifact can rewrite the digest in the
+same commit. It makes an accidental or unmentioned edit visible, which is
+what a gate can do without a separate trust root.
+
+## D20 - Results are a page, not a paragraph (2026-12-04)
+
+The final README summarizes; `docs/RESULTS.md` carries the tables and the
+definitions. Keeping the numbers in one derived artifact and the prose in two
+places risks drift, so every number in both is copied from
+`metrics_v1.json`, `agreement_v2.json`, `retrieval_v1.json`, or a smoke
+artifact, and the reproduction commands are listed. The architecture diagram
+exists twice: Mermaid in the README for diffable review, and a static SVG in
+`docs/` for viewers that do not render Mermaid.
