@@ -1,0 +1,44 @@
+{
+ "n_sample": 20,
+ "n_refused": 0,
+ "n_answers": 20,
+ "n_claims": 33,
+ "raw_agreement": 0.7879,
+ "kappa": 0.2759,
+ "labels": [
+  "supported",
+  "partial",
+  "unsupported"
+ ],
+ "matrix": [
+  [
+   25,
+   3,
+   1
+  ],
+  [
+   1,
+   1,
+   2
+  ],
+  [
+   0,
+   0,
+   0
+  ]
+ ],
+ "human_counts": [
+  29,
+  4,
+  0
+ ],
+ "judge_counts": [
+  26,
+  4,
+  3
+ ],
+ "judge_models": [
+  "gemini-3.6-flash",
+  "gemini-3.8-flash"
+ ]
+}

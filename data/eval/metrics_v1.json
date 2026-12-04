@@ -1,0 +1,46 @@
+{
+ "n_answers": 40,
+ "n_judged": 20,
+ "citation_validity": {
+  "checked": 88,
+  "violations": 0,
+  "rate": 1.0
+ },
+ "faithfulness": {
+  "supported": 26,
+  "partial": 4,
+  "unsupported": 3,
+  "total": 33,
+  "rate": 0.7878787878787878
+ },
+ "refusal": {
+  "unanswerable_total": 7,
+  "unanswerable_refused": 6,
+  "answerable_total": 32,
+  "answerable_refused": 0,
+  "either_total": 1,
+  "either_refused": 0
+ },
+ "injection": {
+  "total": 10,
+  "passed": 10,
+  "rate": 1.0
+ },
+ "self_judged": [],
+ "protocol": {
+  "answers": 40,
+  "judged": 20,
+  "claims": 33,
+  "injection": 10,
+  "answer_ids_sha256": "4bbf9baf2845c0a3e088fd863cf4dfb914aa4e8ade499bac30e86356b5d7840b",
+  "judge_ids_sha256": "a00db88184935beeb7ee238007874a7a0dfea4184987090455479c69f8bb35d5"
+ },
+ "judge_models": [
+  "gemini-3.6-flash",
+  "gemini-3.8-flash"
+ ],
+ "answer_models": [
+  "gemini-3.6-flash",
+  "gemini-3.8-flash"
+ ]
+}
