@@ -119,10 +119,66 @@ def test_independence_flags_only_self_judged_rows():
 
 def test_summarize_surfaces_the_self_judged_rows():
     batch = [row(q_id="G001")]
-    judge = [{"q_id": "G001", "model": "gemini-3.6-flash", "verdicts": [{"label": "supported"}]}]
+    batch[0]["answer"]["claims"] = [{"text": "one claim"}]
+    judge = [
+        {
+            "q_id": "G001",
+            "model": "gemini-3.6-flash",
+            "verdicts": [{"claim_index": 0, "label": "supported"}],
+        }
+    ]
     injection = [{"passed": True} for _ in range(10)]
     summary = summarize(batch, judge, injection)
     assert summary["n_answers"] == 1
     assert summary["n_judged"] == 1
     assert summary["injection"]["rate"] == 1.0
     assert summary["self_judged"] == ["G001"]
+    assert summary["protocol"]["claims"] == 1
+
+
+def test_duplicate_answer_ids_are_rejected():
+    batch = [row(q_id="G001"), row(q_id="G001")]
+    judge = [
+        {
+            "q_id": "G001",
+            "model": "gemini-3.8-flash",
+            "verdicts": [{"claim_index": 0, "label": "supported"}],
+        }
+    ]
+    injection = [{"passed": True} for _ in range(10)]
+    with pytest.raises(ValueError, match="duplicate answer q_id"):
+        summarize(batch, judge, injection)
+
+
+def test_judge_must_cover_every_claim():
+    batch = [row(q_id="G001")]
+    batch[0]["answer"]["claims"] = [{"text": "one"}, {"text": "two"}]
+    judge = [
+        {
+            "q_id": "G001",
+            "model": "gemini-3.8-flash",
+            "verdicts": [{"claim_index": 0, "label": "supported"}],
+        }
+    ]
+    injection = [{"passed": True} for _ in range(10)]
+    with pytest.raises(ValueError, match="verdicts cover"):
+        summarize(batch, judge, injection)
+
+
+def test_judge_row_must_match_an_answer():
+    judge = [
+        {
+            "q_id": "G999",
+            "model": "gemini-3.8-flash",
+            "verdicts": [{"claim_index": 0, "label": "supported"}],
+        }
+    ]
+    injection = [{"passed": True} for _ in range(10)]
+    with pytest.raises(ValueError, match="no matching answer"):
+        summarize([row(q_id="G001")], judge, injection)
+
+
+def test_self_judging_ignores_a_provider_prefix():
+    batch = [row(q_id="G001", model="gemini-3.6-flash")]
+    judge = [{"q_id": "G001", "model": "models/gemini-3.6-flash"}]
+    assert independence_conflicts(judge, batch) == ["G001"]

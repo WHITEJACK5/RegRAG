@@ -93,4 +93,36 @@ def evaluate(
             + ", ".join(str(q_id) for q_id in conflicts)
         )
 
+    protocol = _lookup(metrics, "protocol")
+    if not isinstance(protocol, Mapping):
+        failures.append("protocol: metric missing")
+    else:
+        for key, field in (("answers", "n_answers"), ("judged", "n_judged")):
+            claimed = _number(_lookup(protocol, key))
+            actual = _number(_lookup(metrics, field))
+            if claimed is None or actual is None or claimed != actual:
+                failures.append(f"protocol: {key} does not match {field}")
+        claims = _number(_lookup(protocol, "claims"))
+        total = _number(_lookup(metrics, "faithfulness", "total"))
+        if claims is None or total is None or claims != total:
+            failures.append(
+                "protocol: claims do not match the faithfulness total"
+            )
+        suite_count = _number(_lookup(protocol, "injection"))
+        suite_total = _number(_lookup(metrics, "injection", "total"))
+        if (
+            suite_count is None
+            or suite_total is None
+            or suite_count != suite_total
+        ):
+            failures.append("protocol: injection does not match the suite")
+        for key in ("answer_ids_sha256", "judge_ids_sha256"):
+            digest = _lookup(protocol, key)
+            if (
+                not isinstance(digest, str)
+                or len(digest) != 64
+                or any(char not in "0123456789abcdef" for char in digest)
+            ):
+                failures.append(f"protocol: {key} is not a sha256")
+
     return failures
