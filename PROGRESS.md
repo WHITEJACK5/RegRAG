@@ -23,7 +23,7 @@ with sessions; the window end (Sun 6 Dec) does not.
 | D17 · Tue 1 Dec | PII redaction; 10-attack injection suite | ✅ DONE (10/10 live; judge independence enforced) |
 | D18 · Wed 2 Dec | full evaluation run; `eval_report.md`; CI gate; break it once on purpose | ✅ DONE (40 answers, 20 judged; citation 1.0; faithfulness 0.7879 → **gate RED**) |
 | D19 · Thu 3 Dec | deploy; streaming UI; disclaimer; request caps + per-IP rate limit | ✅ DONE (FastAPI + static page; SSE stages; guards; CPU image; smoke evidence) |
-| D20 · Fri 4 – Sun 6 Dec | README (full skeleton), architecture diagram, blog post, demo video; freeze Sat | ✅ DONE (README, RESULTS, ARCHITECTURE + SVG, BLOG, DEMO_SCRIPT) |
+| D20 · Fri 4 – Sun 6 Dec | README (full skeleton), architecture diagram, blog post, demo video; freeze Sat | ✅ DONE (README, RESULTS, ARCHITECTURE + SVG, BLOG, DEMO_SCRIPT, demo.mp4) |
 
 **D14 closed (Thu 26 Nov):** all 12 `VERIFY-D3` flags are resolved or marked
 `[internal]` in policy v1.1; the synthetic chunks were rebuilt; KYC
