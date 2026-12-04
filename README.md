@@ -31,10 +31,11 @@ clause the claim asserts. Full analysis: [`data/eval/eval_report.md`](data/eval/
 
 [![RegRAG demo poster](docs/demo_poster.png)](docs/demo.mp4)
 
-A 70-second recording of the live service: the cooling-off question returns
-three validated citations, the repeat is a cache hit, and the gate is shown
-failing. It is silent and captioned; the UI never shows unvalidated text.
-Metadata and hashes: [`data/eval/demo_recording_v1.json`](data/eval/demo_recording_v1.json).
+A 70-second demo with a live screen recording: the cooling-off question
+returns three validated citations and the repeat is a cache hit, framed by
+cards for the architecture, the results, and the failing gate. It is silent
+and captioned; the UI never shows unvalidated text. Metadata and hashes:
+[`data/eval/demo_recording_v1.json`](data/eval/demo_recording_v1.json).
 
 ## What it does
 
