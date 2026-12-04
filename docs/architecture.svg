@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1000" viewBox="0 0 1400 1000" role="img" aria-labelledby="title desc">
+  <title id="title">RegRAG architecture</title>
+  <desc id="desc">Offline build from five documents to indexes and evaluation. Online request from question through redaction, hybrid retrieval, prompt, Gemini, validator, repair or refusal, render, API and static page, with cache, rate limit, breaker, budget and deadline.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c"/>
+    </marker>
+    <marker id="arrowViolet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#6d28d9"/>
+    </marker>
+    <style>
+      .t { font: 600 13px 'Segoe UI', Arial, sans-serif; fill: #0f172a; }
+      .s { font: 11.5px 'Segoe UI', Arial, sans-serif; fill: #475569; }
+      .b { font: 700 12px 'Segoe UI', Arial, sans-serif; fill: #64748b; letter-spacing: 1.4px; }
+      .l { font: 600 11px 'Segoe UI', Arial, sans-serif; fill: #334155; }
+      .lr { font: 600 11px 'Segoe UI', Arial, sans-serif; fill: #b91c1c; }
+      .lv { font: 600 11px 'Segoe UI', Arial, sans-serif; fill: #6d28d9; }
+      .box { fill: #f1f5f9; stroke: #64748b; stroke-width: 1.2; }
+      .input { fill: #e0f2fe; stroke: #0284c7; stroke-width: 1.2; }
+      .model { fill: #fef3c7; stroke: #d97706; stroke-width: 1.2; }
+      .check { fill: #dcfce7; stroke: #16a34a; stroke-width: 1.2; }
+      .fail { fill: #fee2e2; stroke: #dc2626; stroke-width: 1.2; }
+      .evidence { fill: #ede9fe; stroke: #7c3aed; stroke-width: 1.2; }
+      .band { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.2; }
+      .flow { stroke: #475569; stroke-width: 1.6; fill: none; marker-end: url(#arrow); }
+      .flowr { stroke: #b91c1c; stroke-width: 1.6; fill: none; marker-end: url(#arrowRed); }
+      .flowv { stroke: #6d28d9; stroke-width: 1.5; fill: none; stroke-dasharray: 6 5; marker-end: url(#arrowViolet); }
+    </style>
+  </defs>
+
+  <rect width="1400" height="1000" fill="#ffffff"/>
+  <text x="60" y="42" style="font: 700 24px 'Segoe UI', Arial, sans-serif; fill: #0f172a">RegRAG architecture</text>
+  <text x="60" y="64" style="font: 13px 'Segoe UI', Arial, sans-serif; fill: #475569">Citation-grounded question answering over a dated RBI retail-lending corpus. Every returned claim is checked by code before it leaves the service.</text>
+
+  <!-- OFFLINE -->
+  <rect class="band" x="40" y="88" width="1320" height="252" rx="12"/>
+  <text class="b" x="60" y="112">OFFLINE BUILD</text>
+
+  <rect class="input" x="70" y="120" width="200" height="60" rx="8"/>
+  <text class="t" x="84" y="145">Sources</text>
+  <text class="s" x="84" y="164">4 RBI PDFs + synthetic policy</text>
+
+  <rect class="box" x="310" y="120" width="190" height="60" rx="8"/>
+  <text class="t" x="324" y="145">Parser</text>
+  <text class="s" x="324" y="164">page · section · status</text>
+
+  <rect class="evidence" x="540" y="120" width="170" height="60" rx="8"/>
+  <text class="t" x="554" y="145">411 blocks</text>
+  <text class="s" x="554" y="164">data/parsed/*.jsonl</text>
+
+  <rect class="box" x="750" y="120" width="170" height="60" rx="8"/>
+  <text class="t" x="764" y="145">Chunker</text>
+  <text class="s" x="764" y="164">230 chunks · no split clause</text>
+
+  <rect class="box" x="960" y="105" width="180" height="54" rx="8"/>
+  <text class="t" x="974" y="127">Dense index</text>
+  <text class="s" x="974" y="145">BGE-M3 · 1024-d · FAISS IP</text>
+
+  <rect class="box" x="960" y="171" width="180" height="54" rx="8"/>
+  <text class="t" x="974" y="193">Sparse index</text>
+  <text class="s" x="974" y="211">BM25 · identifier tokenizer</text>
+
+  <rect class="evidence" x="70" y="250" width="180" height="56" rx="8"/>
+  <text class="t" x="84" y="273">Golden set</text>
+  <text class="s" x="84" y="291">40 questions · 4 types</text>
+
+  <rect class="evidence" x="290" y="250" width="170" height="56" rx="8"/>
+  <text class="t" x="304" y="273">Batch</text>
+  <text class="s" x="304" y="291">40 answers · one run</text>
+
+  <rect class="evidence" x="500" y="250" width="190" height="56" rx="8"/>
+  <text class="t" x="514" y="273">Claim judge</text>
+  <text class="s" x="514" y="291">20 answers · 33 claims</text>
+
+  <rect class="evidence" x="730" y="250" width="180" height="56" rx="8"/>
+  <text class="t" x="744" y="273">Metrics</text>
+  <text class="s" x="744" y="291">derived, not typed</text>
+
+  <rect class="check" x="950" y="250" width="180" height="56" rx="8"/>
+  <text class="t" x="964" y="273">Gate</text>
+  <text class="s" x="964" y="291">fails on faithfulness</text>
+
+  <rect class="input" x="1170" y="250" width="170" height="56" rx="8"/>
+  <text class="t" x="1184" y="273">thresholds.json</text>
+  <text class="s" x="1184" y="291">0.95 · 0.90 · 1.0</text>
+
+  <path class="flow" d="M 270 150 L 302 150"/>
+  <path class="flow" d="M 500 150 L 532 150"/>
+  <path class="flow" d="M 710 150 L 742 150"/>
+  <path class="flow" d="M 920 142 L 952 135"/>
+  <path class="flow" d="M 920 160 L 952 192"/>
+  <path class="flow" d="M 250 278 L 282 278"/>
+  <path class="flow" d="M 460 278 L 492 278"/>
+  <path class="flow" d="M 690 278 L 722 278"/>
+  <path class="flow" d="M 910 278 L 942 278"/>
+  <path class="flow" d="M 1170 278 L 1138 278"/>
+  <path class="flowv" d="M 835 180 L 160 250"/>
+  <text class="lv" x="452" y="238">questions verified against chunks</text>
+
+  <!-- ONLINE -->
+  <rect class="band" x="40" y="360" width="1320" height="410" rx="12"/>
+  <text class="b" x="60" y="384">ONLINE REQUEST · ONE UVICORN WORKER</text>
+
+  <rect class="input" x="70" y="400" width="150" height="62" rx="8"/>
+  <text class="t" x="84" y="425">Question</text>
+  <text class="s" x="84" y="444">untrusted input</text>
+
+  <rect class="box" x="250" y="400" width="140" height="62" rx="8"/>
+  <text class="t" x="264" y="425">PII redaction</text>
+  <text class="s" x="264" y="444">question only</text>
+
+  <rect class="box" x="420" y="400" width="180" height="62" rx="8"/>
+  <text class="t" x="434" y="425">Hybrid retrieval</text>
+  <text class="s" x="434" y="444">dense + BM25 · RRF k=60</text>
+
+  <rect class="box" x="630" y="400" width="180" height="62" rx="8"/>
+  <text class="t" x="644" y="425">Prompt builder</text>
+  <text class="s" x="644" y="444">tagged · escaped · verbatim</text>
+
+  <rect class="model" x="840" y="400" width="170" height="62" rx="8"/>
+  <text class="t" x="854" y="425">Gemini 3.6 Flash</text>
+  <text class="s" x="854" y="444">Pydantic Answer · no tools</text>
+
+  <rect class="check" x="1040" y="400" width="170" height="62" rx="8"/>
+  <text class="t" x="1054" y="425">Validator</text>
+  <text class="s" x="1054" y="444">doc · page · verbatim quote</text>
+
+  <path class="flow" d="M 220 431 L 242 431"/>
+  <path class="flow" d="M 390 431 L 412 431"/>
+  <path class="flow" d="M 600 431 L 622 431"/>
+  <path class="flow" d="M 810 431 L 832 431"/>
+  <path class="flow" d="M 1010 431 L 1032 431"/>
+
+  <rect class="fail" x="520" y="520" width="170" height="62" rx="8"/>
+  <text class="t" x="534" y="545">Refusal</text>
+  <text class="s" x="534" y="564">built by code</text>
+
+  <rect class="model" x="780" y="520" width="170" height="62" rx="8"/>
+  <text class="t" x="794" y="545">One repair</text>
+  <text class="s" x="794" y="564">same evidence</text>
+
+  <rect class="check" x="1040" y="520" width="170" height="62" rx="8"/>
+  <text class="t" x="1054" y="545">Render</text>
+  <text class="s" x="1054" y="564">status + disclaimer</text>
+
+  <path class="flow" d="M 1125 462 L 1125 512"/>
+  <text class="l" x="1134" y="491">pass</text>
+
+  <path class="flow" d="M 1060 462 L 930 512"/>
+  <text class="l" x="960" y="497">fail once</text>
+
+  <path class="flowv" d="M 950 551 L 1235 551 L 1235 431 L 1218 431"/>
+  <text class="lv" x="1240" y="496">re-validate</text>
+
+  <path class="flowr" d="M 1040 445 L 605 497 L 605 512"/>
+  <text class="lr" x="720" y="478">second failure</text>
+
+  <rect class="box" x="950" y="640" width="260" height="56" rx="8"/>
+  <text class="t" x="966" y="664">FastAPI /ask · /ask/stream</text>
+  <text class="s" x="966" y="682">SSE stages, never tokens</text>
+
+  <rect class="input" x="680" y="640" width="220" height="56" rx="8"/>
+  <text class="t" x="696" y="664">Static page</text>
+  <text class="s" x="696" y="682">textContent only · strict CSP</text>
+
+  <path class="flow" d="M 1125 582 L 1125 632"/>
+  <path class="flow" d="M 605 582 L 605 610 L 980 610 L 980 632"/>
+  <path class="flow" d="M 950 668 L 908 668"/>
+
+  <text class="s" x="70" y="722">Guards, in order:</text>
+  <rect class="input" x="70" y="734" width="190" height="26" rx="13"/>
+  <text class="l" x="84" y="751">cache 128 · 1 h</text>
+  <rect class="input" x="272" y="734" width="190" height="26" rx="13"/>
+  <text class="l" x="286" y="751">rate limit 6/min/IP</text>
+  <rect class="input" x="474" y="734" width="190" height="26" rx="13"/>
+  <text class="l" x="488" y="751">breaker 3 / 120 s</text>
+  <rect class="input" x="676" y="734" width="190" height="26" rx="13"/>
+  <text class="l" x="690" y="751">budget 50 / day</text>
+  <rect class="input" x="878" y="734" width="210" height="26" rx="13"/>
+  <text class="l" x="892" y="751">deadline 180 s · SDK 120 s</text>
+  <rect class="input" x="1100" y="734" width="240" height="26" rx="13"/>
+  <text class="l" x="1114" y="751">schema failure = 502, no breaker</text>
+
+  <text class="s" x="60" y="806">Solid: data flow. Dashed violet: feedback or provenance. Amber: model call. Red: failure path. Only validated answers are cached and rendered.</text>
+  <text class="s" x="60" y="826">Numbers from data/eval/retrieval_v1.json, metrics_v1.json, agreement_v2.json, and the D19 smoke artifacts.</text>
+</svg>
