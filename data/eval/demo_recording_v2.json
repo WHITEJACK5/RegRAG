@@ -1,0 +1,42 @@
+{
+ "recorded_utc": "2026-12-04T11:11:24.450371+00:00",
+ "finished_utc": "2026-12-04T11:18:18.369512+00:00",
+ "base_url": "http://127.0.0.1:8019",
+ "server": "uvicorn app:app, one worker, CPU",
+ "question": "What exit option must a borrower be given during the cooling-off period of a digital loan?",
+ "answer": {
+  "model": "gemini-3.6-flash",
+  "citations": 3,
+  "claims": 3,
+  "cached": false,
+  "attempts": 1,
+  "repaired": false,
+  "fallback": false,
+  "status": "Answer checked."
+ },
+ "repeat": {
+  "cached": true,
+  "attempts": 1,
+  "status": "Answer checked."
+ },
+ "video": {
+  "path": "docs/demo.mp4",
+  "duration_seconds": 75.72,
+  "width": 1440,
+  "height": 900,
+  "codec": "h264",
+  "pix_fmt": "yuv420p",
+  "size_bytes": 1313013,
+  "sha256": "95459a3eb354faefba2d84a6733658a74b1ff1287db113288af1f7afe1e11c81"
+ },
+ "poster": {
+  "path": "docs/demo_poster.png",
+  "sha256": "eb7cdf8b5e3818c26fd789371461edd4993b7b19519c8d204d1867f6106d316d"
+ },
+ "raw_recording": "data/eval/demo_video_v2/demo.webm",
+ "raw_recording_committed": false,
+ "raw_recording_retained": false,
+ "raw_recording_seconds": 186.76,
+ "edit": "The published cut trims the long generation wait. The retrieval stage, generation stage, validated answer, citation scroll and cache hit are from one continuous run; the retained source segments are 8-18 s, 158-166 s and 168-186.7 s of the raw capture.",
+ "note": "One live Gemini call. The earlier 69.8 s cut was a separate live run and is superseded by this one."
+}

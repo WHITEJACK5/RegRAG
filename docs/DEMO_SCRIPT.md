@@ -4,10 +4,11 @@ Target: **3 minutes**, 1080p, one browser window and one terminal. The demo
 shows a live answer, the citation check, and the failing evaluation gate. It
 does not hide the failure.
 
-**Recorded:** [`demo.mp4`](demo.mp4), 69.8 s, 1440x900, 1.6 MB, silent and
+**Recorded:** [`demo.mp4`](demo.mp4), 75.7 s, 1440x900, 1.3 MB, silent and
 captioned. The live segment is a real run on port 8019; it returned three
-validated citations and a cache hit. Metadata:
-`data/eval/demo_recording_v1.json`.
+validated citations and a cache hit. The published cut trims a roughly
+160-second generation wait; the stages, answer and cache hit are from one
+continuous run. Metadata: `data/eval/demo_recording_v2.json`.
 
 ## Preflight (before recording)
 
@@ -83,9 +84,10 @@ generating, validating, rendering. It does not stream tokens.
 > by the server, not by the model.
 
 Expected: validated citations, `attempts: 1`, `repaired: false`,
-`fallback: false`, around 13-20 seconds on `gemini-3.6-flash`. The D19 smoke
-returned 2 citations; the D20 recording returned 3. The count follows the
-answer; the validator decides whether each one is accepted.
+`fallback: false`. The D19 smoke returned in 13.1 seconds with 2 citations;
+the 4 Dec re-record took roughly 160 seconds for generation and returned 3.
+Free-tier latency varies, so allow time. The count follows the answer; the
+validator decides whether each one is accepted.
 
 ### 1:30 - 1:50 · The cache
 

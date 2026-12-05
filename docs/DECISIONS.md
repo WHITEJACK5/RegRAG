@@ -1037,3 +1037,28 @@ current v4/v5 tips at the freeze:
 
 Updating an action is now a deliberate commit that changes the SHA, not a
 silent tag move.
+
+## D20 - The demo is re-recorded from a live run (2026-12-05)
+
+The first cut was 69.8 seconds: about 31 seconds of live browser capture and
+the rest evidence cards. It was a real run, but the request was for a fuller
+capture of the system working. The replacement was recorded on 4 December at
+16:41 IST (11:11 UTC) against `uvicorn app:app` on port 8019, one worker, CPU.
+
+One live `gemini-3.6-flash` call answered the cooling-off question. It returned
+three claims and three validated citations on `attempts: 1`, with no repair and
+no fallback. The repeat request was a cache hit. Generation took roughly 160
+seconds on the free tier; the raw capture is 186.76 seconds.
+
+The published cut is 75.7 seconds. It trims the generation wait but keeps the
+retrieval stage, generation stage, validated answer, citation scroll and cache
+hit from the same run. The source segments are 8-18 s, 158-166 s and 168-186.7 s
+of the raw capture. The live page is framed slightly smaller so captions sit in
+a bottom bar and never cover the answer. `data/eval/demo_recording_v2.json`
+records the timings, edit boundaries, and SHA-256 values for the cut and poster.
+
+This packaging commit lands on the freeze day because composition ran past
+midnight; the recording itself is dated 4 December. No code, evaluation
+artifact, threshold, or metric changed. It is a single documented freeze
+exception, and the one-commit count for 5 December is recorded here rather than
+left unexplained.

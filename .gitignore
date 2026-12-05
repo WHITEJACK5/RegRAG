@@ -29,5 +29,5 @@ sse-body.json
 docker-build*.log
 docker-build.pid
 
-# D20 raw screen recording; the published cut is docs/demo.mp4
-data/eval/demo_video/
+# D20 raw screen recordings; the published cut is docs/demo.mp4
+data/eval/demo_video*/

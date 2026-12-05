@@ -31,11 +31,13 @@ clause the claim asserts. Full analysis: [`data/eval/eval_report.md`](data/eval/
 
 [![RegRAG demo poster](docs/demo_poster.png)](docs/demo.mp4)
 
-A 70-second demo with a live screen recording: the cooling-off question
+A 75.7-second demo with a live screen recording: the cooling-off question
 returns three validated citations and the repeat is a cache hit, framed by
-cards for the architecture, the results, and the failing gate. It is silent
-and captioned; the UI never shows unvalidated text. Metadata and hashes:
-[`data/eval/demo_recording_v1.json`](data/eval/demo_recording_v1.json).
+cards for the architecture, the results, and the failing gate. The long
+generation wait is trimmed; the stages, answer, citations and cache hit are
+one continuous run. It is silent and captioned; the UI never shows
+unvalidated text. Metadata and hashes:
+[`data/eval/demo_recording_v2.json`](data/eval/demo_recording_v2.json).
 
 ## What it does
 
@@ -308,7 +310,7 @@ tests/           unit and contract tests
 - [`docs/BLOG.md`](docs/BLOG.md) - the build narrative.
 - [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) - the three-minute run sheet
   behind the recorded demo.
-- [`docs/demo.mp4`](docs/demo.mp4) - the 70-second recorded demo.
+- [`docs/demo.mp4`](docs/demo.mp4) - the 75.7-second recorded demo.
 
 ## Limitations
 
