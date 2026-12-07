@@ -4,6 +4,7 @@ from types import SimpleNamespace
 import pytest
 from pydantic import BaseModel
 from regrag.generate.client import (
+    MAX_OUTPUT_TOKENS,
     MODEL_NAME,
     GenerationError,
     generate_answer,
@@ -89,6 +90,22 @@ def test_generate_answer_omits_temperature():
     generate_answer(client, PROMPT)
     # Gemini 3.6+ ignores temperature and warns; a future release rejects it.
     assert "temperature" not in client.models.calls[0]["config"]
+
+
+def test_generate_answer_caps_output_tokens():
+    client = FakeClient(json.dumps(payload()))
+    generate_answer(client, PROMPT)
+    assert (
+        client.models.calls[0]["config"]["max_output_tokens"]
+        == MAX_OUTPUT_TOKENS
+    )
+
+    text_client = FakeClient(json.dumps(payload()))
+    generate_answer_with_usage(text_client, PROMPT, transport="text")
+    assert (
+        text_client.models.calls[0]["config"]["max_output_tokens"]
+        == MAX_OUTPUT_TOKENS
+    )
 
 
 def test_generate_answer_allows_a_model_override():

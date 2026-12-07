@@ -31,6 +31,7 @@ from regrag.generate.prompt import Prompt
 from regrag.generate.schema import Answer, SchemaError, api_schema
 
 MODEL_NAME = "gemini-3.6-flash"
+MAX_OUTPUT_TOKENS = 2048
 USAGE_FIELDS = (
     "prompt_token_count",
     "cached_content_token_count",
@@ -172,9 +173,13 @@ def generate_structured_with_usage(
             "system_instruction": prompt.system,
             "response_mime_type": "application/json",
             "response_schema": api_schema(schema),
+            "max_output_tokens": MAX_OUTPUT_TOKENS,
         }
     elif transport == "text":
-        config = {"system_instruction": prompt.system}
+        config = {
+            "system_instruction": prompt.system,
+            "max_output_tokens": MAX_OUTPUT_TOKENS,
+        }
     else:
         raise ValueError(f"unknown transport: {transport!r}")
 
