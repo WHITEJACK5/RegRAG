@@ -1062,3 +1062,35 @@ midnight; the recording itself is dated 4 December. No code, evaluation
 artifact, threshold, or metric changed. It is a single documented freeze
 exception, and the one-commit count for 5 December is recorded here rather than
 left unexplained.
+
+## Closeout - Spec conformance, no rerun (2026-12-07)
+
+The build was frozen at `6459aa6` with the gate red. Closing the remaining
+spec items did not touch any answer, judge verdict, threshold, or metric
+artifact, and the gate was not rerun to produce a different number.
+
+- `regrag/generate/client.py` now sends `max_output_tokens=2048` on both the
+  schema and text transports. The contract is a small JSON object; the cap
+  bounds a runaway response without changing the prompt or any committed
+  output. A config test asserts both transports.
+- Refusals are logged as one structured line: a 16-character SHA-256 of the
+  already-redacted question, the refusal reason, top RRF score, dense top-2
+  margin, attempts, cached, and fallback. The raw question is never logged.
+  Cache-hit refusals log too, so the audit sees repeats. `caplog` tests assert
+  the fields exist and the phone number from the test question does not.
+- The Hugging Face Space is staged by `scripts/prepare_space.py` and
+  documented in `docs/DEPLOY_HF.md`, but it is **not deployed**: this machine
+  has no Hugging Face login, the Space needs the account owner's secret, and
+  the free-tier limits for a BGE-M3 image are unverified. The README says
+  "no public host" rather than inventing a URL. This is a documented
+  deviation from the deploy step, not a completed deploy.
+- `docs/gate_failure.png` is a rendering of the real `check_gate.py` output
+  and exit code 1, referenced from `docs/RESULTS.md`. `docs/BLOG.md` was
+  trimmed to 998 words with a numbered title; no claim or number changed.
+- `PROJECT_RULES.md` now names the real spec path under `KAAAAM/`.
+- Tests at closeout: 375 local, 368 CI-shaped (the two PDF-dependent files are
+  excluded), `build_metrics.py --check` passes, and `check_gate.py` exits 1 on
+  faithfulness. CI is expected to stay red on the gate for the same reason.
+- The closeout lands as four logical commits, not nine padded ones. The 20-day
+  build protocol ended at `6459aa6`; adding empty commits now would violate the
+  rule against artificial commits.

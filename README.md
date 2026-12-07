@@ -1,31 +1,59 @@
-# RegRAG
+# RegRAG — citation-grounded answers over RBI lending rules, with every quote checked by code
 
-Citation-grounded question answering over Indian retail-lending regulation
-(RBI Master Directions and circulars) and a synthetic internal lending
-policy. Every returned claim must cite a supplied document, a page covered
-by a supplied excerpt, and a verbatim quote. The checker is code, not a
-model.
+Live: no public host; run locally or with Docker (see [Run it](#run-it)) · Video: [docs/demo.mp4](docs/demo.mp4) · Blog: [docs/BLOG.md](docs/BLOG.md)
 
 **Educational project. Not legal, compliance, or financial advice.**
 
-## Result at a glance
+## Problem
+
+Regulatory answers are easy to make plausible and hard to verify. A fluent
+answer with a real-looking citation can still misstate the scope, the
+governing clause, or the threshold, and a reviewer has to reopen every source
+to notice.
+
+RegRAG covers four RBI retail-lending documents and a synthetic internal
+lending policy. It changes the unit of trust: every claim must name a
+document, a page, and a verbatim quote, and code checks that quote against
+the parsed page before the answer is shown. A failed check gets one repair; a
+second failure becomes a refusal built by code.
+
+## Result
 
 The build is complete for the 9 Nov - 6 Dec 2026 window. The evaluation gate
 is **red on faithfulness**, and that is the reported result, not a harness
 failure.
 
-| Check | Result | Threshold | Status |
+| Metric | Dense-only baseline | RegRAG | Notes |
 |---|---:|---:|---|
-| Citation validity | 1.0000 (88/88) | 0.95 | pass |
-| Faithfulness | 0.7879 (26/33) | 0.90 | **fail** |
-| Unanswerable refusal | 6/7 | reported | one miss |
-| Answerable refusal | 0/32 | reported | no false refusals |
-| Injection suite | 10/10 | 1.0 | pass |
+| Retrieval Recall@6, 32 answerable | 0.901 | 0.943 | 95% CIs overlap |
+| Retrieval MRR | 0.691 | 0.849 | best point estimate |
+| Retrieval nDCG@6 | 0.717 | 0.853 | best point estimate |
+| Retrieval MRR, lookup | — | 0.810 | 14 rows |
+| Retrieval MRR, multihop | — | 0.900 | 10 rows |
+| Retrieval MRR, numeric | — | 0.854 | 8 rows |
+| Citation validity | — | 1.0000 (88/88) | threshold 0.95, pass |
+| Faithfulness | — | 0.7879 (26/33) | threshold 0.90, **fail** |
+| Unanswerable refusal | — | 6/7 | reported, not gated |
+| Answerable refusal | — | 0/32 | no false refusals |
+| Injection suite | — | 10/10 | pass |
+| Live answer latency | — | 13.1 s | one smoke, not p50 |
+
+The dense-only baseline is retrieval-only. No dense-only generation baseline
+was run, so the end-to-end rows show `—` rather than an invented number.
+Confidence intervals for every retrieval row are in
+[`docs/ABLATION.md`](docs/ABLATION.md); the per-type slices are in
+[`docs/RESULTS.md`](docs/RESULTS.md).
 
 The batch is 40 answers, all on `attempts: 1`, with zero repairs and zero
 fallbacks. The failures are citation-completeness failures: every quote is
 on its cited page, but some quotes do not carry the scope or governing
 clause the claim asserts. Full analysis: [`data/eval/eval_report.md`](data/eval/eval_report.md).
+
+Passing ten injection attacks does not prove safety; it proves these ten
+failed. The prompt boundary is one layer, and the downstream validator is the
+stronger one.
+
+Hybrid is kept for ordering and multihop, not because it wins every column.
 
 ## Demo
 
@@ -58,6 +86,8 @@ RBI sources carry a withdrawal stamp dated 2025-12-13, and replacement
 editions are not in the corpus.
 
 ## Architecture
+
+![RegRAG architecture: offline parse and index, online retrieve, generate, validate, and evaluate](docs/architecture.svg)
 
 ```mermaid
 flowchart LR
@@ -92,14 +122,41 @@ flowchart LR
     end
 ```
 
+- Offline: PDFs → parse (blocks, pages, sections, status) → 230 chunks → dense and BM25 indexes.
+- Online: question → PII redaction → hybrid retrieval → tagged prompt → Gemini → validator → render or refuse.
+- Evaluation: 40 questions → 40 answers → claim judge → frozen gate.
+
 The longer explanation, trust boundaries, and failure modes are in
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md); the static diagram is
 [`docs/architecture.svg`](docs/architecture.svg).
 
-## Quickstart
+## Why these choices
 
-Requires Python 3.11. The committed artifacts let you skip the corpus build
-and index rebuild if you only want to serve or inspect the evaluation.
+- **Chunking:** 230 chunks, none under 100 tokens, numbered clauses kept whole.
+  A split clause turns a checkable quote into a fragment.
+- **RRF, not learned fusion:** dense finds evidence, BM25 orders it; hybrid has
+  the best MRR and nDCG point estimates, but the intervals overlap, so it is
+  not claimed to be uniformly better.
+- **Reranker removed:** it added +0.026 MRR (95% CI crossing zero) and cost
+  50.7 s mean / 68.3 s p95 per 32-query run on CPU.
+- **One repair, then refusal:** one attempt fixes attribution and formatting;
+  a second failure is a refusal built by code, not a softer answer.
+- **PII redaction on the question only:** rewriting retrieved text would break
+  the verbatim quote the validator checks.
+
+## Run it
+
+Requires Python 3.11. Copy `.env.example` to `.env` and put a Gemini API key
+in it first. The three-command path on Windows:
+
+```sh
+python -m venv .venv && .venv\Scripts\activate
+pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements.txt
+uvicorn app:app --host 127.0.0.1 --port 8018 --workers 1
+```
+
+The committed artifacts let you skip the corpus build and index rebuild if you
+only want to serve or inspect the evaluation. The longer path follows.
 
 ### 1. Install
 
@@ -254,6 +311,43 @@ between those two numbers is the main lesson of the build.
 - The page writes model output with `textContent` only; the CSP forbids
   inline and remote script.
 
+## Limitations
+
+- Builder-written golden set, one run, no repeated-sample confidence
+  interval on generation quality.
+- Twenty judged answers is the protocol minimum, not a large sample.
+- The judge is a model; the locked G001 and G006 disagreements are scope
+  and citation-completeness disputes, not obvious errors.
+- Three of four RBI sources are withdrawn editions; the post-withdrawal
+  delta is unknown.
+- Parser limits: page-spanning table headers are lost, footnote text can
+  interleave at page boundaries, and vertical margin stamps are not
+  repaired.
+- No reranker: it was removed after a 68.3-second p95, so retrieval is the
+  hybrid BGE-M3 + BM25 result.
+- BM25 does not stem, which contributes to G001's lexical miss.
+- The service is single-process by design: limits, cache, and breaker are
+  process-local.
+
+## Cost and ops
+
+Free tier only; no billing account is attached, so spend is **$0.00 per query**
+by construction. The measured live smoke answered the cooling-off question in
+13.1 s with two validated citations on one attempt.
+
+- Limits: 6 requests/min/IP, 50 answers/day/process, 120 s SDK timeout, 180 s
+  request deadline; the breaker opens after three provider failures.
+- Container: CPU-only, 506,467,178 bytes, BGE-M3 mounted from the host cache.
+  `PRELOAD_MODEL=1` bakes it in; cold start pays the model load.
+- Deployment fallback: no public host is claimed. This machine has no Hugging
+  Face login, and the free-tier limits for a BGE-M3 image are unverified. The
+  staging script, runbook, and cold-start measurement steps are in
+  [`docs/DEPLOY_HF.md`](docs/DEPLOY_HF.md); no cold-start number is claimed
+  until it is measured.
+- At 10x traffic the process-local cache, budget, and breaker stop being
+  global. Move them to a shared store before adding workers; the free-tier
+  quota is the first wall.
+
 ## Evaluation commands
 
 ```sh
@@ -270,8 +364,8 @@ python scripts/audit_silence.py       # re-measures the unanswerable searches
 python -m pytest -q
 ```
 
-At the freeze: 373 tests pass locally; 366 pass in the CI-shaped run,
-which excludes the two PDF-dependent corpus tests because PDFs are never
+At the closeout: 375 tests pass locally; 368 pass in the CI-shaped run,
+which excludes the two PDF-dependent corpus test files because PDFs are never
 committed.
 
 ## Repository layout
@@ -305,30 +399,15 @@ tests/           unit and contract tests
 - [`docs/JUDGE.md`](docs/JUDGE.md) - frozen claim-level rubric and the
   independence split.
 - [`docs/METRICS.md`](docs/METRICS.md) - retrieval metric definitions.
+- [`docs/ABLATION.md`](docs/ABLATION.md) - dense, BM25, hybrid and reranker tables with confidence intervals.
 - [`data/eval/eval_report.md`](data/eval/eval_report.md) - the full D18
   report.
 - [`docs/BLOG.md`](docs/BLOG.md) - the build narrative.
 - [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) - the three-minute run sheet
   behind the recorded demo.
+- [`docs/DEPLOY_HF.md`](docs/DEPLOY_HF.md) - the Hugging Face Space runbook,
+  including the memory and cold-start measurements it still needs.
 - [`docs/demo.mp4`](docs/demo.mp4) - the 75.7-second recorded demo.
-
-## Limitations
-
-- Builder-written golden set, one run, no repeated-sample confidence
-  interval on generation quality.
-- Twenty judged answers is the protocol minimum, not a large sample.
-- The judge is a model; the locked G001 and G006 disagreements are scope
-  and citation-completeness disputes, not obvious errors.
-- Three of four RBI sources are withdrawn editions; the post-withdrawal
-  delta is unknown.
-- Parser limits: page-spanning table headers are lost, footnote text can
-  interleave at page boundaries, and vertical margin stamps are not
-  repaired.
-- No reranker: it was removed after a 68.3-second p95, so retrieval is the
-  hybrid BGE-M3 + BM25 result.
-- BM25 does not stem, which contributes to G001's lexical miss.
-- The service is single-process by design: limits, cache, and breaker are
-  process-local.
 
 ## License
 

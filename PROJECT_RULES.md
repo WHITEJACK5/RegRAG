@@ -1,7 +1,7 @@
 # Project Rules — RegRAG
 
 Source of truth: the RegRAG Project Specification + Project Guide
-("the ramayana"): Downloads/PLAN_90D/PROJECTS/REGRAG_SPEC.html and
+("the ramayana"): Downloads/KAAAAM/PLAN_90D/PROJECTS/REGRAG_SPEC.html and
 "RegRAG — Project Guide.docx". Build dir: Downloads/KAAAAM/ai_project/REGRAG.
 
 ## Daily commit protocol

@@ -32,6 +32,8 @@ FAIL: 1 check(s)
   - faithfulness: 0.7879 < 0.9000
 ```
 
+![check_gate.py exits 1 on faithfulness](gate_failure.png)
+
 The thresholds file was committed before the run and was not edited
 afterwards. The gate does not accept a partial: `partial` and `unsupported`
 both count as not supported.
@@ -166,8 +168,8 @@ Evidence: `data/eval/serve_smoke_v1.json` and
 
 ## Tests
 
-- Full suite: **373 passed**.
-- CI-shaped suite (no PDFs): **366 passed**, excluding
+- Full suite: **375 passed**.
+- CI-shaped suite (no PDFs): **368 passed**, excluding
   `tests/test_corpus_files.py` and `tests/test_corpus_status.py`.
 - D19 limits/service/app: **28 passed**.
 
