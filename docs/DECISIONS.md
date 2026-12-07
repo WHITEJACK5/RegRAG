@@ -1092,6 +1092,6 @@ artifact, and the gate was not rerun to produce a different number.
 - Tests at closeout: 375 local, 368 CI-shaped (the two PDF-dependent files are
   excluded), `build_metrics.py --check` passes, and `check_gate.py` exits 1 on
   faithfulness. CI is expected to stay red on the gate for the same reason.
-- The closeout lands as four logical commits, not nine padded ones. The 20-day
-  build protocol ended at `6459aa6`; adding empty commits now would violate the
-  rule against artificial commits.
+- The closeout lands as a short series of logical commits, not nine padded
+  ones. The 20-day build protocol ended at `6459aa6`; adding empty commits now
+  would violate the rule against artificial commits.
