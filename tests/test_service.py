@@ -1,5 +1,6 @@
 
 """D19 answer-service contracts: cache, budget, breaker, timeout, payload."""
+import logging
 import time
 from types import SimpleNamespace
 
@@ -47,6 +48,19 @@ def make_result(question="q", status="withdrawn"):
     )
 
 
+def make_refusal_result(question="q"):
+    result = make_result(question)
+    result.answer = Answer(claims=[], refuse=True, reason="not covered")
+    result.retrieval = SimpleNamespace(
+        fused=[{"chunk_id": "c1", "score": 0.0328}],
+        dense_hits=[
+            {"chunk_id": "c1", "score": 0.61},
+            {"chunk_id": "c2", "score": 0.60},
+        ],
+    )
+    return result
+
+
 class FakeAnswerer:
     def __init__(self, behavior=None):
         self.calls = []
@@ -87,6 +101,24 @@ def test_ask_caches_the_redacted_question():
     assert second.cached is True
     assert "<PHONE>" in first.question
     assert "9876543210" not in first.question
+
+
+def test_refusals_are_logged_without_the_raw_question(caplog):
+    caplog.set_level(logging.INFO, logger="regrag.service")
+    answerer = FakeAnswerer(
+        lambda question, on_stage: make_refusal_result(question)
+    )
+    service = make_service(answerer)
+    question = "My phone is 9876543210. Does the policy cover this?"
+
+    service.ask(question)
+    service.ask(question)
+
+    assert "refusal" in caplog.text
+    assert "9876543210" not in caplog.text
+    assert "top_rrf=0.0328" in caplog.text
+    assert "dense_margin=0.01" in caplog.text
+    assert "cached=True" in caplog.text
 
 
 def test_cache_is_keyed_by_question_model_and_fingerprint():

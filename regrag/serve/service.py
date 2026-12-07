@@ -14,6 +14,7 @@ serve a stale answer.
 from __future__ import annotations
 
 import hashlib
+import logging
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -46,6 +47,8 @@ DISCLAIMER = (
     "Every claim quotes the cited source; verify the quotation and the "
     "source's current status before relying on it."
 )
+
+log = logging.getLogger("regrag.service")
 
 
 class RagLike(Protocol):
@@ -144,6 +147,39 @@ def cache_key(question: str, *, fingerprint: str, model: str) -> str:
     return hashlib.sha256(body.encode("utf-8")).hexdigest()
 
 
+def _retrieval_scores(result: RagLike) -> tuple[float | None, float | None]:
+    """Top RRF score and dense margin, when the result carries retrieval.
+
+    The refusal is model-side, so these scores do not trigger it. They are
+    logged beside it so a refusal can be audited against the evidence that was
+    actually retrieved, without persisting the question.
+    """
+    retrieval = getattr(result, "retrieval", None)
+    if retrieval is None:
+        return None, None
+    fused = getattr(retrieval, "fused", ()) or ()
+    dense_hits = getattr(retrieval, "dense_hits", ()) or ()
+
+    top_rrf: float | None = None
+    if fused:
+        score = fused[0].get("score")
+        if isinstance(score, (int, float)) and not isinstance(score, bool):
+            top_rrf = round(float(score), 6)
+
+    dense_margin: float | None = None
+    if len(dense_hits) >= 2:
+        first = dense_hits[0].get("score")
+        second = dense_hits[1].get("score")
+        if (
+            isinstance(first, (int, float))
+            and not isinstance(first, bool)
+            and isinstance(second, (int, float))
+            and not isinstance(second, bool)
+        ):
+            dense_margin = round(float(first) - float(second), 6)
+    return top_rrf, dense_margin
+
+
 @dataclass(frozen=True)
 class ServedAnswer:
     question: str
@@ -158,6 +194,8 @@ class ServedAnswer:
     timings: dict[str, float]
     source_status: dict[str, str]
     cached: bool = False
+    top_rrf: float | None = None
+    dense_margin: float | None = None
 
     @property
     def citation_count(self) -> int:
@@ -183,6 +221,7 @@ class ServedAnswer:
     @classmethod
     def from_result(cls, result: RagLike) -> "ServedAnswer":
         status = dict(result.source_status)
+        top_rrf, dense_margin = _retrieval_scores(result)
         claims = tuple(
             {
                 "text": claim.text,
@@ -210,6 +249,8 @@ class ServedAnswer:
             fallback=result.fallback,
             timings=dict(result.timings),
             source_status=status,
+            top_rrf=top_rrf,
+            dense_margin=dense_margin,
         )
 
 
@@ -281,7 +322,9 @@ class AnswerService:
         cached = self._cache.get(key)
         if cached is not None:
             _emit(on_stage, "cache")
-            return replace(cached, cached=True)
+            served = replace(cached, cached=True)
+            self._log_refusal(served)
+            return served
 
         if self._breaker.state == "open":
             raise CircuitOpen(retry_after=self._breaker.retry_after())
@@ -308,7 +351,32 @@ class AnswerService:
         self._breaker.record_success()
         served = ServedAnswer.from_result(result)
         self._cache.set(key, served)
+        self._log_refusal(served)
         return served
+
+    def _log_refusal(self, served: ServedAnswer) -> None:
+        """Log a refusal with audit scores, never the raw question.
+
+        The question stored on ServedAnswer is already redacted. The hash is
+        still used so two refusals can be correlated without writing the text
+        to logs.
+        """
+        if not served.refused:
+            return
+        question_sha256 = hashlib.sha256(
+            served.question.encode("utf-8")
+        ).hexdigest()[:16]
+        log.info(
+            "refusal question_sha256=%s reason=%r top_rrf=%s "
+            "dense_margin=%s cached=%s attempts=%s fallback=%s",
+            question_sha256,
+            served.reason,
+            served.top_rrf,
+            served.dense_margin,
+            served.cached,
+            served.attempts,
+            served.fallback,
+        )
 
     def close(self) -> None:
         self._pool.shutdown(wait=False, cancel_futures=True)
