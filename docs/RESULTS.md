@@ -62,8 +62,8 @@ the documents' own vocabulary.
 
 The reranker is not in the system. It improved lookup ranking
 (RR@6 0.929 to 1.000, MRR 0.821 to 0.905) but regressed multihop
-(MRR 0.900 to 0.867) and cost **50.7 s mean / 68.3 s p95** per 32-query run
-on CPU. The paired MRR gain was +0.026 with a 95% CI of [-0.052, +0.110],
+(MRR 0.900 to 0.867) and cost **50.7 s mean / 68.3 s p95** per query over the
+32-query run on CPU. The paired MRR gain was +0.026 with a 95% CI of [-0.052, +0.110],
 which does not justify a 68-second tail. Full table: `docs/ABLATION.md`.
 
 ## Faithfulness

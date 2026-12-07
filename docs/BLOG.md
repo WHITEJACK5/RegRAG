@@ -36,7 +36,7 @@ but ranked it third to sixth. Hybrid had the best ordering overall and the best
 multihop MRR (0.900), so it stayed; the intervals overlap, so I report them.
 
 The reranker improved lookup MRR from 0.821 to 0.905 but regressed multihop MRR
-from 0.900 to 0.867, and cost 50.7 s mean / 68.3 s p95 for 32 queries on CPU.
+from 0.900 to 0.867, and cost 50.7 s mean / 68.3 s p95 per query on CPU.
 The paired gain was +0.026 with a 95% interval of [-0.052, +0.110], which
 included zero. I removed it and wrote down the measurement.
 

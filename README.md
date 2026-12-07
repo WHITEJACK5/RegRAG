@@ -138,11 +138,25 @@ The longer explanation, trust boundaries, and failure modes are in
   the best MRR and nDCG point estimates, but the intervals overlap, so it is
   not claimed to be uniformly better.
 - **Reranker removed:** it added +0.026 MRR (95% CI crossing zero) and cost
-  50.7 s mean / 68.3 s p95 per 32-query run on CPU.
+  50.7 s mean / 68.3 s p95 per query on CPU (32-query run).
 - **One repair, then refusal:** one attempt fixes attribution and formatting;
   a second failure is a refusal built by code, not a softer answer.
 - **PII redaction on the question only:** rewriting retrieved text would break
   the verbatim quote the validator checks.
+
+### Ablation
+
+| System | Recall@6 | MRR | nDCG@6 | p95 per query |
+|---|---:|---:|---:|---:|
+| Dense (BGE-M3) | 0.901 | 0.691 | 0.717 | — |
+| + BM25 (RRF, `k=60`) | 0.943 | 0.849 | 0.853 | — |
+| + reranker | 0.974 | 0.865 | 0.873 | 68.3 s |
+
+The first two rows are the final 230-chunk build. The reranker row is the D11
+236-chunk build, because the reranker was removed before the re-chunk; compare
+conclusions, not cells. Its +0.026 paired MRR gain had a 95% CI of
+[-0.052, +0.110], and it cost 68.3 s p95 per query. Full per-slice table:
+[`docs/ABLATION.md`](docs/ABLATION.md).
 
 ## Run it
 
