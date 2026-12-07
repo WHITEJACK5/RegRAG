@@ -28,9 +28,9 @@ failure.
 | Retrieval Recall@6, 32 answerable | 0.901 | 0.943 | 95% CIs overlap |
 | Retrieval MRR | 0.691 | 0.849 | best point estimate |
 | Retrieval nDCG@6 | 0.717 | 0.853 | best point estimate |
-| Retrieval MRR, lookup | — | 0.810 | 14 rows |
-| Retrieval MRR, multihop | — | 0.900 | 10 rows |
-| Retrieval MRR, numeric | — | 0.854 | 8 rows |
+| Retrieval MRR, lookup | 0.607 | 0.810 | 14 rows |
+| Retrieval MRR, multihop | 0.770 | 0.900 | 10 rows |
+| Retrieval MRR, numeric | 0.740 | 0.854 | 8 rows |
 | Citation validity | — | 1.0000 (88/88) | threshold 0.95, pass |
 | Faithfulness | — | 0.7879 (26/33) | threshold 0.90, **fail** |
 | Unanswerable refusal | — | 6/7 | reported, not gated |

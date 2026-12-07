@@ -1,5 +1,3 @@
-File content — replace all of docs\ABLATION.md
-
 # Retrieval ablation — dense vs BM25 vs RRF hybrid, and the reranker
 
 First retrieval numbers for RegRAG, produced on D10 (Fri 20 Nov 2026) over the
@@ -149,9 +147,12 @@ ceiling (Recall@30 of the hybrid pool): **1.000**. Paired MRR gain
 Keep hybrid. Remove the reranker from the serving path: three independent
 failures of the pre-registered rule (gain < 0.03, paired CI includes zero,
 p95 68.3 s > 1.0 s). The code and artifact stay in the repo as an experiment;
-D12+ uses hybrid top-6 without reranking.rule. The 25 Nov re-score on the 230-chunk build keeps hybrid: it now leads
-overall MRR (0.849) and nDCG (0.853), and BM25's Recall@6 edge is one chunk.
-If the deployment hardware changes
+D12+ uses hybrid top-6 without reranking.
+
+The 25 Nov re-score on the 230-chunk build keeps hybrid: it now leads overall
+MRR (0.849) and nDCG (0.853), and BM25's Recall@6 edge is one chunk. If the
+deployment hardware changes, re-run the paired test before revisiting the
+decision.
 
 ## Reproduce
 

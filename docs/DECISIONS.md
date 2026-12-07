@@ -401,13 +401,13 @@ artifact records `gold_retrieved: false`. This is a retrieval-quality finding,
 not a wiring failure: D13 proves the path, D18 measures the evidence. The
 25 Nov re-score located the mechanism: `c0007` is dense rank 7 and BM25 rank
 16, inside both 30-candidate pools but outside the top 6 (see the D14 entry
-below).The firstrun's retrieval took 1.9 s and the second 0.35 s, consistent with first-call
-warm-up; n = 2 is not a latency distribution. `PROJECT_RULES.md` now states the
-actual cost control: the free tier has no billing account, so there is no
-billable spend and no code-level cap to pretend otherwise. The leaked
-`File content — replace all of docs\ABLATION.md` line was found still present
-on 25 Nov and removed in the freeze-block docs commit; a green suite does not
-review prose.
+below). The first run's retrieval took 1.9 s and the second 0.35 s, consistent
+with first-call warm-up; n = 2 is not a latency distribution.
+`PROJECT_RULES.md` now states the actual cost control: the free tier has no
+billing account, so there is no billable spend and no code-level cap to pretend
+otherwise. The leaked `File content — replace all of docs\ABLATION.md` line was
+still present on 7 Dec and was removed in the closeout docs commit; a green
+suite does not review prose.
 
 ## D14 — Page text is rebuilt from blocks, not from chunk text (2026-11-24)
 
