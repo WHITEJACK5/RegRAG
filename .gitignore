@@ -31,3 +31,6 @@ docker-build.pid
 
 # D20 raw screen recordings; the published cut is docs/demo.mp4
 data/eval/demo_video*/
+
+# Hugging Face Space staging written by scripts/prepare_space.py
+build/
