@@ -1079,11 +1079,12 @@ artifact, and the gate was not rerun to produce a different number.
   Cache-hit refusals log too, so the audit sees repeats. `caplog` tests assert
   the fields exist and the phone number from the test question does not.
 - The Hugging Face Space is staged by `scripts/prepare_space.py` and
-  documented in `docs/DEPLOY_HF.md`, but it is **not deployed**: this machine
-  has no Hugging Face login, the Space needs the account owner's secret, and
-  the free-tier limits for a BGE-M3 image are unverified. The README says
-  "no public host" rather than inventing a URL. This is a documented
-  deviation from the deploy step, not a completed deploy.
+  documented in `docs/DEPLOY_HF.md`, but it is **not deployed**. The blocker
+  is platform policy, not local credentials: as of 2026-12-07, Hugging Face
+  requires a paid plan (PRO for a personal account) to create a Docker Space.
+  The free CPU hardware itself fits (2 vCPU, 16 GB RAM, 50 GB disk). The
+  README says "no public host" rather than inventing a URL. This is a
+  documented deviation from the deploy step, not a completed deploy.
 - `docs/gate_failure.png` is a rendering of the real `check_gate.py` output
   and exit code 1, referenced from `docs/RESULTS.md`. `docs/BLOG.md` was
   trimmed to 998 words with a numbered title; no claim or number changed.

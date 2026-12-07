@@ -1,16 +1,28 @@
 # Deploy to a Hugging Face Space
 
-Status: **not deployed**. This machine has no Hugging Face login, and the
-Space is a public external resource. The repository is ready to stage and
-upload; the steps below are the remaining manual work.
+Status: **not deployed, and not deployable on the free plan as specified**.
+Hugging Face's current policy (checked 2026-12-07) requires a paid plan to
+create a Docker Space: PRO for a personal account, Team or Enterprise for an
+organization. The free CPU hardware itself would fit this app (2 vCPU, 16 GB
+RAM, 50 GB disk), but creating the Docker Space is the blocker, not the
+memory or disk. The repository is staged and ready; the runbook below is the
+remaining work if a paid plan is used.
+
+The spec's "Hugging Face Space with Docker, free CPU" assumes a free Docker
+Space that the platform no longer offers. The project therefore records a
+documented fallback: Docker and local serving are supported, the README says
+"no public host", and no cold-start or memory number is invented.
 
 ## Prerequisites
 
-- A Hugging Face account with write access.
+- A Hugging Face account with write access **and a paid plan**: PRO for a
+  personal account, or Team/Enterprise for an organization. As of 2026-12-07,
+  Docker Spaces cannot be created on a free personal plan.
 - The `hf` CLI (`pip install -U huggingface_hub`).
 - A Gemini API key. It goes into the Space as a secret, never into git.
-- A free CPU Space. Check the current free-tier RAM, disk, and build limits
-  before choosing the model strategy.
+- A CPU Space. The default CPU Basic hardware is 2 vCPU, 16 GB RAM, and 50 GB
+  of non-persistent disk; check the current limits again before sizing the
+  index or adding a reranker.
 
 ## 1. Authenticate
 
@@ -116,10 +128,12 @@ Use real measurements only. Do not estimate.
 
 ## If the free tier cannot host it
 
-Document the fallback instead of claiming a deployment:
+This is the current outcome. Document the fallback instead of claiming a
+deployment:
 
 - keep the Docker/local path as the supported run mode;
-- record the limit that blocked the Space (RAM, disk, build time, or quota);
+- record the limit that blocked the Space (Docker Spaces require a paid plan
+  as of 2026-12-07; the free CPU hardware itself fits);
 - add the fallback sentence to `## Cost and ops`;
 - note the deviation in `docs/DECISIONS.md`.
 

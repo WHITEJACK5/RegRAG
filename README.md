@@ -338,10 +338,13 @@ by construction. The measured live smoke answered the cooling-off question in
 - Limits: 6 requests/min/IP, 50 answers/day/process, 120 s SDK timeout, 180 s
   request deadline; the breaker opens after three provider failures.
 - Container: CPU-only, 506,467,178 bytes, BGE-M3 mounted from the host cache.
-  `PRELOAD_MODEL=1` bakes it in; cold start pays the model load.
-- Deployment fallback: no public host is claimed. This machine has no Hugging
-  Face login, and the free-tier limits for a BGE-M3 image are unverified. The
-  staging script, runbook, and cold-start measurement steps are in
+  `PRELOAD_MODEL=1` bakes it in. Cold start: the first request after a sleep
+  pays the BGE-M3 load; baked weights avoid the download, mounted weights
+  trade image size for a startup fetch.
+- Deployment fallback: no public host is claimed. As of 2026-12-07, Hugging
+  Face requires a paid plan to create a Docker Space; the free CPU hardware
+  itself (2 vCPU, 16 GB RAM, 50 GB disk) would fit. The staging script,
+  runbook, and cold-start measurement steps are in
   [`docs/DEPLOY_HF.md`](docs/DEPLOY_HF.md); no cold-start number is claimed
   until it is measured.
 - At 10x traffic the process-local cache, budget, and breaker stop being
